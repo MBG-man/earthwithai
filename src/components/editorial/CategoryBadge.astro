@@ -1,0 +1,20 @@
+---
+interface Props {
+  name: string;
+  href?: string;
+  muted?: boolean;
+}
+
+const { name, href, muted = false } = Astro.props;
+const colorClass = muted ? 'text-ink-secondary' : 'text-accent hover:text-accent-hover';
+---
+
+{
+  href ? (
+    <a href={href} class:list={['eyebrow transition-colors', colorClass]}>
+      {name}
+    </a>
+  ) : (
+    <span class:list={['eyebrow', colorClass]}>{name}</span>
+  )
+}

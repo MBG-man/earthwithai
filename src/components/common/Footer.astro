@@ -1,0 +1,85 @@
+---
+import { LEGAL_NAV, PRIMARY_CATEGORY_NAV, PUBLICATION_NAV } from '../../config/navigation';
+import { SITE_CONFIG } from '../../config/site';
+import BrandMark from './BrandMark.astro';
+
+const currentYear = new Date().getUTCFullYear();
+---
+
+<footer class="border-ink bg-canvas border-t-2 pt-12 pb-9">
+  <div class="editorial-container">
+    <div class="border-hairline grid grid-cols-1 gap-9 border-b pb-10 md:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr] lg:gap-12">
+      <div>
+        <BrandMark size="sm" />
+        <p class="text-ink-secondary mt-3.5 mb-4 max-w-[38ch] text-[0.9375rem] leading-relaxed">
+          {SITE_CONFIG.description}
+        </p>
+        <a
+          href="/rss.xml"
+          class="eyebrow text-accent hover:text-accent-hover transition-colors"
+        >
+          Subscribe via RSS (/rss.xml) →
+        </a>
+      </div>
+
+      <div>
+        <h2 class="eyebrow text-ink mb-3.5">Topics</h2>
+        <ul class="m-0 list-none space-y-2.5 p-0">
+          {
+            PRIMARY_CATEGORY_NAV.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="text-ink-secondary hover:text-accent text-sm transition-colors hover:underline hover:underline-offset-4"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="eyebrow text-ink mb-3.5">Publication</h2>
+        <ul class="m-0 list-none space-y-2.5 p-0">
+          {
+            PUBLICATION_NAV.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="text-ink-secondary hover:text-accent text-sm transition-colors hover:underline hover:underline-offset-4"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="eyebrow text-ink mb-3.5">Legal</h2>
+        <ul class="m-0 list-none space-y-2.5 p-0">
+          {
+            LEGAL_NAV.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="text-ink-secondary hover:text-accent text-sm transition-colors hover:underline hover:underline-offset-4"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="text-ink-secondary flex flex-wrap items-center justify-between gap-3 pt-6 text-[0.8125rem]">
+      <span>© {currentYear} {SITE_CONFIG.name}. All rights reserved.</span>
+      <span>Built static-first with Astro &amp; Cloudflare Pages.</span>
+    </div>
+  </div>
+</footer>

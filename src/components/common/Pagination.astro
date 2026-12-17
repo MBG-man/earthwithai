@@ -1,0 +1,70 @@
+---
+interface Props {
+  currentPage: number;
+  lastPage: number;
+  prevUrl?: string;
+  nextUrl?: string;
+  basePath: string;
+}
+
+const { currentPage, lastPage, prevUrl, nextUrl, basePath } = Astro.props;
+
+const pageNumbers = Array.from({ length: lastPage }, (_, index) => index + 1);
+const pageUrl = (pageNum: number) =>
+  pageNum === 1 ? basePath : `${basePath.replace(/\/$/, '')}/${pageNum}/`;
+---
+
+{
+  lastPage > 1 && (
+    <nav class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-hairline pt-8" aria-label="Pagination">
+      <div>
+        {prevUrl ? (
+          <a
+            href={prevUrl}
+            rel="prev"
+            class="border-border-strong bg-surface text-ink hover:border-accent hover:text-accent inline-flex min-h-10 items-center rounded-xs border px-4 text-sm font-medium transition-colors"
+          >
+            ← Newer
+          </a>
+        ) : (
+          <span class="border-hairline text-ink-muted inline-flex min-h-10 items-center rounded-xs border px-4 text-sm font-medium">
+            ← Newer
+          </span>
+        )}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        {pageNumbers.map((num) => (
+          <a
+            href={pageUrl(num)}
+            aria-current={num === currentPage ? 'page' : undefined}
+            class:list={[
+              'inline-flex min-h-10 min-w-10 items-center justify-center rounded-xs border text-sm font-medium transition-colors',
+              num === currentPage
+                ? 'border-ink bg-ink text-canvas'
+                : 'border-border-strong bg-surface text-ink hover:border-accent hover:text-accent',
+            ]}
+          >
+            {num}
+          </a>
+        ))}
+      </div>
+
+      <div>
+        {nextUrl ? (
+          <a
+            href={nextUrl}
+            rel="next"
+            class="border-border-strong bg-surface text-ink hover:border-accent hover:text-accent inline-flex min-h-10 items-center rounded-xs border px-4 text-sm font-medium transition-colors"
+          >
+            Older →
+          </a>
+        ) : (
+          <span class="border-hairline text-ink-muted inline-flex min-h-10 items-center rounded-xs border px-4 text-sm font-medium">
+            Older →
+          </span>
+        )}
+      </div>
+    </nav>
+  )
+}

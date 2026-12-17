@@ -1,0 +1,39 @@
+---
+import { SITE_CONFIG } from '../../config/site';
+
+const measurementId = SITE_CONFIG.analytics.gaMeasurementId;
+const isProd = import.meta.env.PROD;
+const shouldLoad = Boolean(isProd && measurementId);
+---
+
+{
+  shouldLoad && (
+    <script
+      is:inline
+      define:vars={{ measurementId }}
+    >
+      window.addEventListener('load', () => {
+        const initAnalytics = () => {
+          const script = document.createElement('script');
+          script.async = true;
+          script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
+          document.head.appendChild(script);
+
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            // eslint-disable-next-line prefer-rest-params
+            window.dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', measurementId, { anonymize_ip: true });
+        };
+
+        if ('requestIdleCallback' in window) {
+          window.requestIdleCallback(initAnalytics, { timeout: 2500 });
+        } else {
+          setTimeout(initAnalytics, 1000);
+        }
+      });
+    </script>
+  )
+}

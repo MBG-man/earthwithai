@@ -1,0 +1,233 @@
+---
+import { Image, Picture } from 'astro:assets';
+import type { MarkdownHeading } from 'astro';
+import Breadcrumbs from '../components/common/Breadcrumbs.astro';
+import AuthorByline from '../components/editorial/AuthorByline.astro';
+import CategoryBadge from '../components/editorial/CategoryBadge.astro';
+import NewsletterBanner from '../components/editorial/NewsletterBanner.astro';
+import RelatedArticles from '../components/editorial/RelatedArticles.astro';
+import ShareLinks from '../components/editorial/ShareLinks.astro';
+import TableOfContents from '../components/editorial/TableOfContents.astro';
+import type { EnrichedArticle } from '../utils/articles';
+import { buildArticleJsonLd, buildBreadcrumbJsonLd, resolveCanonicalUrl } from '../utils/seo';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  article: EnrichedArticle;
+  headings: MarkdownHeading[];
+  relatedArticles: EnrichedArticle[];
+}
+
+const { article, headings, relatedArticles } = Astro.props;
+const { entry, category, author, readingTime, normalizedTags, url } = article;
+const {
+  title,
+  description,
+  publishedAt,
+  updatedAt,
+  coverImage,
+  coverImageAlt,
+  coverImageCaption,
+  toc,
+  seoTitle,
+  canonicalUrl,
+  noindex,
+  isSample,
+} = entry.data;
+
+const breadcrumbItems = [
+  { label: 'Home', href: '/' },
+  { label: category.data.name, href: `/category/${category.id}/` },
+  { label: title },
+];
+
+const articleCanonical = canonicalUrl ?? url;
+const absoluteUrl = resolveCanonicalUrl(articleCanonical, Astro.site?.toString());
+const ogImagePath = coverImage?.src ?? '/og-default.png';
+const structuredData = [
+  buildArticleJsonLd(article, ogImagePath, articleCanonical),
+  buildBreadcrumbJsonLd(breadcrumbItems),
+];
+
+const authorInitials = author.data.name
+  .split(' ')
+  .slice(0, 2)
+  .map((part) => part[0]?.toUpperCase() ?? '')
+  .join('');
+---
+
+<BaseLayout
+  title={seoTitle ?? title}
+  description={description}
+  canonical={articleCanonical}
+  ogImage={ogImagePath}
+  ogImageAlt={coverImageAlt ?? title}
+  ogImageWidth={coverImage?.width}
+  ogImageHeight={coverImage?.height}
+  ogType="article"
+  noindex={noindex}
+  publishedTime={publishedAt.toISOString()}
+  modifiedTime={(updatedAt ?? publishedAt).toISOString()}
+  section={category.data.name}
+  tags={normalizedTags.map((t) => t.label)}
+  structuredData={structuredData}
+  showTopicRail={false}
+>
+  <article>
+    <header class="pt-6 pb-7 lg:pt-11 lg:pb-9">
+      <div class="editorial-container">
+        <div class="mx-auto max-w-[820px]">
+          <Breadcrumbs items={breadcrumbItems} />
+
+          <div class="flex flex-wrap items-center gap-3">
+            <CategoryBadge name={category.data.name} href={`/category/${category.id}/`} />
+            {isSample && (
+              <span class="border-border-strong bg-subtle text-ink-secondary rounded-xs border px-2 py-0.5 text-[0.7rem] font-semibold tracking-wider uppercase">
+                Sample Article
+              </span>
+            )}
+          </div>
+
+          <h1 class="font-serif-display text-ink mt-3 mb-4 text-[2rem] leading-[1.1] tracking-[-0.02em] md:text-[2.625rem] lg:text-[3rem]">
+            {title}
+          </h1>
+
+          <p class="text-ink-secondary m-0 mb-6 text-lg leading-[1.5] lg:text-xl">{description}</p>
+
+          <AuthorByline
+            author={author}
+            publishedAt={publishedAt}
+            updatedAt={updatedAt}
+            readingTime={readingTime}
+          />
+        </div>
+      </div>
+    </header>
+
+    {coverImage && (
+      <div class="editorial-container">
+        <div class="mx-auto mb-9 max-w-[1080px] lg:mb-13">
+          <figure class="m-0">
+            <div class="border-hairline bg-subtle aspect-video overflow-hidden rounded-xs border">
+              <Picture
+                src={coverImage}
+                alt={coverImageAlt ?? title}
+                widths={[640, 1080, 1440]}
+                sizes="(max-width: 1080px) 100vw, 1080px"
+                formats={['avif', 'webp']}
+                loading="eager"
+                fetchpriority="high"
+                class="h-full w-full object-cover"
+              />
+            </div>
+            {coverImageCaption && (
+              <figcaption class="text-ink-secondary mt-2.5 text-[0.8125rem] leading-snug">
+                {coverImageCaption}
+              </figcaption>
+            )}
+          </figure>
+        </div>
+      </div>
+    )}
+
+    <div class="editorial-container">
+      <div class="mx-auto grid max-w-[1080px] grid-cols-1 gap-8 min-[1080px]:grid-cols-[220px_minmax(0,68ch)_1fr] min-[1080px]:items-start min-[1080px]:gap-12">
+        {toc ? (
+          <TableOfContents headings={headings} variant="desktop" />
+        ) : (
+          <div class="hidden min-[1080px]:block" />
+        )}
+
+        <div class="min-w-0">
+          {toc && <TableOfContents headings={headings} variant="mobile" />}
+
+          <div class="editorial-prose">
+            <slot />
+          </div>
+
+          <footer class="border-hairline mt-10 border-t pt-6">
+            <div class="mb-7 flex flex-wrap gap-2" aria-label="Article tags">
+              {normalizedTags.map((tag) => (
+                <a
+                  href={`/tag/${tag.slug}/`}
+                  class="border-border-strong bg-surface text-ink-secondary hover:border-accent hover:text-accent inline-flex items-center rounded-xs border px-3 py-1.5 text-[0.8125rem] font-medium no-underline transition-colors"
+                >
+                  #{tag.label}
+                </a>
+              ))}
+            </div>
+
+            <ShareLinks title={title} url={absoluteUrl} />
+
+            <div class="border-hairline flex items-start gap-4 border-b py-6">
+              {author.data.avatar ? (
+                <Image
+                  src={author.data.avatar}
+                  alt={author.data.name}
+                  width={56}
+                  height={56}
+                  class="border-hairline bg-subtle h-14 w-14 shrink-0 rounded-full border object-cover"
+                />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  class="border-hairline bg-ink text-canvas flex h-14 w-14 shrink-0 items-center justify-center rounded-full border text-base font-semibold"
+                >
+                  {authorInitials}
+                </div>
+              )}
+              <div>
+                <h2 class="font-serif-display text-ink m-0 mb-0.5 text-xl">{author.data.name}</h2>
+                <p class="text-accent m-0 mb-2 text-[0.8125rem] font-medium">{author.data.role}</p>
+                <p class="text-ink-secondary m-0 text-[0.9375rem] leading-relaxed">
+                  {author.data.bio}
+                </p>
+              </div>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <NewsletterBanner id="article-newsletter" compact />
+
+  <RelatedArticles
+    articles={relatedArticles}
+    categorySlug={category.id}
+    categoryName={category.data.name}
+  />
+</BaseLayout>
+
+<script>
+  // Add lightweight progressive Copy button to code blocks rendered by Shiki
+  document.querySelectorAll<HTMLPreElement>('.editorial-prose pre').forEach((pre) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'relative group my-7';
+    pre.parentNode?.insertBefore(wrapper, pre);
+    pre.classList.remove('my-7');
+    pre.style.marginBlock = '0';
+    wrapper.appendChild(pre);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', 'Copy code snippet');
+    btn.className =
+      'absolute top-2.5 right-2.5 rounded-xs border border-[#394254] bg-[#1D2430] px-2.5 py-1 text-xs font-medium text-[#E7E9ED] opacity-90 transition-colors hover:border-[#4263EB] hover:text-white cursor-pointer';
+
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.textContent ?? '');
+        btn.textContent = 'Copied';
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+        }, 1600);
+      } catch {
+        btn.textContent = 'Error';
+      }
+    });
+
+    wrapper.appendChild(btn);
+  });
+</script>

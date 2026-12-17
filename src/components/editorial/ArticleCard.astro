@@ -1,0 +1,134 @@
+---
+import { Picture } from 'astro:assets';
+import type { EnrichedArticle } from '../../utils/articles';
+import { formatShortDate } from '../../utils/date';
+import CategoryBadge from './CategoryBadge.astro';
+
+interface Props {
+  article: EnrichedArticle;
+  variant?: 'default' | 'mobile-compact' | 'horizontal';
+  headingLevel?: 2 | 3;
+  eager?: boolean;
+  hideExcerptOnMobileCompact?: boolean;
+}
+
+const {
+  article,
+  variant = 'default',
+  headingLevel = 3,
+  eager = false,
+  hideExcerptOnMobileCompact = true,
+} = Astro.props;
+
+const { entry, url, category, author, readingTime } = article;
+const { title, description, publishedAt, coverImage, coverImageAlt } = entry.data;
+const isHorizontal = variant === 'horizontal';
+const isMobileCompact = variant === 'mobile-compact';
+---
+
+<article
+  class:list={[
+    'group flex',
+    isHorizontal
+      ? 'flex-col gap-6 border-b border-hairline pb-8 lg:grid lg:grid-cols-2 lg:items-center lg:gap-10'
+      : isMobileCompact
+        ? 'flex-row-reverse items-start gap-4 border-t border-hairline pt-5 md:flex-col md:gap-0 md:border-t-0 md:pt-0'
+        : 'flex-col',
+  ]}
+>
+  <a
+    href={url}
+    aria-label={title}
+    class:list={[
+      'border-hairline bg-subtle relative block overflow-hidden rounded-xs border',
+      isHorizontal
+        ? 'aspect-[16/10] w-full'
+        : isMobileCompact
+          ? 'h-[76px] w-24 shrink-0 md:aspect-video md:h-auto md:w-full'
+          : 'aspect-video w-full',
+    ]}
+  >
+    {coverImage ? (
+      <Picture
+        src={coverImage}
+        alt={coverImageAlt ?? title}
+        widths={[400, 800, 1200]}
+        sizes={
+          isHorizontal
+            ? '(max-width: 1023px) 100vw, 580px'
+            : '(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 380px'
+        }
+        formats={['avif', 'webp']}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+        class="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.015]"
+      />
+    ) : (
+      <div class="flex h-full w-full flex-col justify-between bg-subtle p-4">
+        <span class="eyebrow text-ink-muted">{category.data.name}</span>
+        <span class="font-serif-display text-ink/75 line-clamp-2 text-base leading-snug md:text-lg">
+          {title}
+        </span>
+      </div>
+    )}
+  </a>
+
+  <div
+    class:list={[
+      'flex flex-1 flex-col',
+      isHorizontal ? 'pt-0' : isMobileCompact ? 'pt-0 md:pt-3.5' : 'pt-3.5',
+    ]}
+  >
+    <CategoryBadge name={category.data.name} href={`/category/${category.id}/`} />
+
+    {headingLevel === 2 ? (
+      <h2
+        class:list={[
+          'font-serif-display text-ink group-hover:text-accent tracking-[-0.01em] transition-colors',
+          isHorizontal
+            ? 'mt-2.5 mb-3 text-[1.75rem] leading-[1.15] lg:text-[2.125rem]'
+            : isMobileCompact
+              ? 'mt-1 mb-1.5 text-[1.125rem] leading-[1.24] md:mt-2 md:mb-2.5 md:text-[1.375rem]'
+              : 'mt-2 mb-2.5 text-[1.375rem] leading-[1.24]',
+        ]}
+      >
+        <a href={url}>{title}</a>
+      </h2>
+    ) : (
+      <h3
+        class:list={[
+          'font-serif-display text-ink group-hover:text-accent tracking-[-0.01em] transition-colors',
+          isHorizontal
+            ? 'mt-2.5 mb-3 text-[1.75rem] leading-[1.15] lg:text-[2.125rem]'
+            : isMobileCompact
+              ? 'mt-1 mb-1.5 text-[1.125rem] leading-[1.24] md:mt-2 md:mb-2.5 md:text-[1.375rem]'
+              : 'mt-2 mb-2.5 text-[1.375rem] leading-[1.24]',
+        ]}
+      >
+        <a href={url}>{title}</a>
+      </h3>
+    )}
+
+    <p
+      class:list={[
+        'text-ink-secondary mb-3.5 text-[0.9375rem] leading-[1.55]',
+        isMobileCompact && hideExcerptOnMobileCompact ? 'hidden md:block' : '',
+        isHorizontal ? 'max-w-[56ch] text-base' : 'line-clamp-3',
+      ]}
+    >
+      {description}
+    </p>
+
+    <div class="text-ink-secondary mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8125rem] font-medium">
+      <span>{author.data.name}</span>
+      <span aria-hidden="true" class="text-border-strong">
+        ·
+      </span>
+      <time datetime={publishedAt.toISOString()}>{formatShortDate(publishedAt)}</time>
+      <span aria-hidden="true" class="text-border-strong">
+        ·
+      </span>
+      <span>{readingTime} min read</span>
+    </div>
+  </div>
+</article>

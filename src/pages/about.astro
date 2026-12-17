@@ -1,0 +1,52 @@
+---
+import StaticPageLayout from '../layouts/StaticPageLayout.astro';
+import { PRIMARY_CATEGORY_NAV } from '../config/navigation';
+import { SITE_CONFIG } from '../config/site';
+
+const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'About' }];
+---
+
+<StaticPageLayout
+  eyebrow="About the Publication"
+  title={`About ${SITE_CONFIG.name}`}
+  description="An independent global technology publication focused on clear technical reporting across artificial intelligence, software engineering, cybersecurity, and computing systems."
+  breadcrumbs={breadcrumbs}
+>
+  <h2>Editorial Mission</h2>
+  <p>
+    {SITE_CONFIG.name} exists to publish accurate, readable, and technically grounded articles for
+    software engineers, AI practitioners, security teams, and technology leaders worldwide. We favor
+    architectural clarity, verifiable engineering trade-offs, and practical depth over hype cycles.
+  </p>
+
+  <h2>What We Cover</h2>
+  <ul>
+    {
+      PRIMARY_CATEGORY_NAV.map((cat) => (
+        <li>
+          <a href={cat.href}>
+            <strong>{cat.label}</strong>
+          </a>
+          {cat.description ? ` — ${cat.description}` : ''}
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2>Editorial Standards</h2>
+  <ul>
+    <li>
+      <strong>Accuracy &amp; Corrections:</strong> When factual or technical errors are identified,
+      we update the article promptly and refresh its <em>Updated</em> date so readers know the
+      content has been revised.
+    </li>
+    <li>
+      <strong>Source Transparency:</strong> Claims, benchmarks, and technical assertions are
+      distinguished clearly from editorial opinion and illustrative sample material.
+    </li>
+    <li>
+      <strong>Static-First Engineering:</strong> The site itself is built as a fast, low-footprint
+      static web publication with minimal client-side JavaScript and zero intrusive ad trackers.
+    </li>
+  </ul>
+</StaticPageLayout>

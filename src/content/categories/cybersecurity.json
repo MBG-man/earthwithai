@@ -1,0 +1,8 @@
+{
+  "name": "Cybersecurity",
+  "description": "Technical coverage of application security, supply-chain defense, cryptography, cloud isolation, and defensive engineering.",
+  "seoTitle": "Cybersecurity — Security Engineering & Defense",
+  "seoDescription": "In-depth cybersecurity reporting on application security, build-pipeline hardening, cryptography, and zero-trust system design.",
+  "order": 3,
+  "icon": "shield-check"
+}

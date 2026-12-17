@@ -1,0 +1,49 @@
+---
+import Breadcrumbs from '../components/common/Breadcrumbs.astro';
+import { buildBreadcrumbJsonLd, type BreadcrumbItem } from '../utils/seo';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  description: string;
+  updatedLabel?: string;
+  breadcrumbs: BreadcrumbItem[];
+  noindex?: boolean;
+}
+
+const { eyebrow, title, description, updatedLabel, breadcrumbs, noindex = false } = Astro.props;
+const structuredData = [buildBreadcrumbJsonLd(breadcrumbs)];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  noindex={noindex}
+  structuredData={structuredData}
+  showTopicRail={false}
+>
+  <section class="pt-7 pb-16 lg:pt-12 lg:pb-20">
+    <div class="editorial-container">
+      <div class="mx-auto max-w-[68ch]">
+        <div class="border-hairline mb-8 border-b pb-6">
+          <Breadcrumbs items={breadcrumbs} />
+          <span class="eyebrow text-accent">{eyebrow}</span>
+          <h1 class="font-serif-display text-ink mt-2.5 mb-3 text-[2.25rem] leading-[1.1] tracking-[-0.02em] lg:text-[2.875rem]">
+            {title}
+          </h1>
+          <p class="text-ink-secondary m-0 text-lg leading-relaxed">{description}</p>
+          {
+            updatedLabel && (
+              <p class="text-ink-muted mt-3 mb-0 text-[0.8125rem] font-medium">{updatedLabel}</p>
+            )
+          }
+        </div>
+
+        <div class="editorial-prose">
+          <slot />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

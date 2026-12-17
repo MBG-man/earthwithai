@@ -1,0 +1,31 @@
+---
+interface Props {
+  type?: 'note' | 'tip' | 'warning' | 'security';
+  title?: string;
+}
+
+const { type = 'note', title } = Astro.props;
+
+const styleMap = {
+  note: 'border-accent bg-accent-tint',
+  tip: 'border-[#0F766E] bg-[#F0FDFA]',
+  warning: 'border-[#B45309] bg-[#FFFBEB]',
+  security: 'border-[#BE123C] bg-[#FFF1F2]',
+} as const;
+
+const defaultTitles = {
+  note: 'Editorial Note',
+  tip: 'Practical Tip',
+  warning: 'Caveat',
+  security: 'Security Consideration',
+} as const;
+---
+
+<aside class:list={['my-7 rounded-xs border-l-[3px] px-5 py-4 text-[0.9375rem] leading-relaxed', styleMap[type]]}>
+  <strong class="text-ink mb-1 block text-sm font-semibold">
+    {title ?? defaultTitles[type]}
+  </strong>
+  <div class="text-ink [&>p:last-child]:mb-0">
+    <slot />
+  </div>
+</aside>

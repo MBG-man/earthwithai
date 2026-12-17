@@ -1,0 +1,69 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { EDITORIAL_CONFIG } from '../../../config/editorial';
+import ArchiveLayout from '../../../layouts/ArchiveLayout.astro';
+import {
+  collectAllTags,
+  getPublishedArticles,
+  type EnrichedArticle,
+} from '../../../utils/articles';
+
+interface PageSlice {
+  data: EnrichedArticle[];
+  currentPage: number;
+  lastPage: number;
+  total: number;
+  url: {
+    prev?: string;
+    next?: string;
+  };
+}
+
+interface Props {
+  tagSlug: string;
+  tagLabel: string;
+  tagCount: number;
+  page: PageSlice;
+}
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const allArticles = await getPublishedArticles();
+  const tags = collectAllTags(allArticles);
+
+  return tags.flatMap((tag) =>
+    paginate(tag.articles, {
+      params: { tag: tag.slug },
+      pageSize: EDITORIAL_CONFIG.archivePageSize,
+      props: {
+        tagSlug: tag.slug,
+        tagLabel: tag.label,
+        tagCount: tag.count,
+      },
+    })
+  );
+}) satisfies GetStaticPaths;
+
+const { tagSlug, tagLabel, tagCount, page } = Astro.props;
+const basePath = `/tag/${tagSlug}/`;
+const pageSuffix = page.currentPage > 1 ? ` — Page ${page.currentPage}` : '';
+const shouldNoindex = tagCount < EDITORIAL_CONFIG.minTagArticlesForIndex;
+---
+
+<ArchiveLayout
+  eyebrow="Tagged Archive"
+  title={`#${tagLabel}${pageSuffix}`}
+  description={`Articles tagged with ${tagLabel} across our engineering, AI, security, and systems coverage.`}
+  totalCount={page.total}
+  articles={page.data}
+  breadcrumbs={[
+    { label: 'Home', href: '/' },
+    { label: `#${tagLabel}` },
+  ]}
+  currentPage={page.currentPage}
+  lastPage={page.lastPage}
+  prevUrl={page.url.prev}
+  nextUrl={page.url.next}
+  basePath={basePath}
+  noindex={shouldNoindex}
+  emptyTitle={`No articles tagged #${tagLabel}`}
+/>

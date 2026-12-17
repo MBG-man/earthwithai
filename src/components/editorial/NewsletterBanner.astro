@@ -1,0 +1,123 @@
+---
+import { SITE_CONFIG } from '../../config/site';
+
+interface Props {
+  id?: string;
+  compact?: boolean;
+}
+
+const { id = 'newsletter', compact = false } = Astro.props;
+const { title, description, cadence, actionUrl } = SITE_CONFIG.newsletter;
+const inputId = `${id}-email-input`;
+const statusId = `${id}-status`;
+---
+
+<section id={id} class={compact ? 'py-10 lg:py-12' : 'py-12 lg:py-16'} aria-labelledby={`${id}-heading`}>
+  <div class="editorial-container">
+    <div class="border-border-strong border-t-accent bg-surface grid grid-cols-1 items-center gap-6 rounded-xs border border-t-[3px] p-6 md:p-8 lg:grid-cols-[1.2fr_1fr] lg:gap-12 lg:p-11">
+      <div>
+        <span class="eyebrow text-accent">{title}</span>
+        <h2
+          id={`${id}-heading`}
+          class="font-serif-display text-ink mt-2 mb-2.5 text-[1.65rem] leading-[1.18] lg:text-[2rem]"
+        >
+          {compact ? 'Follow future engineering dispatches.' : 'Deep technical reporting, delivered weekly.'}
+        </h2>
+        <p class="text-ink-secondary m-0 max-w-[52ch] text-[0.9375rem] leading-relaxed">
+          {description} {cadence}
+        </p>
+      </div>
+
+      {
+        actionUrl ? (
+          <form action={actionUrl} method="post" class="flex flex-col gap-2.5">
+            <label for={inputId} class="sr-only">
+              Email address
+            </label>
+            <div class="flex flex-col gap-2.5 sm:flex-row">
+              <input
+                id={inputId}
+                type="email"
+                name="email"
+                required
+                autocomplete="email"
+                placeholder="you@domain.com"
+                class="bg-canvas text-ink border-border-strong focus:border-accent h-[46px] flex-1 rounded-xs border px-3.5 text-base"
+              />
+              <button
+                type="submit"
+                class="bg-accent border-accent hover:bg-accent-hover hover:border-accent-hover inline-flex h-[46px] cursor-pointer items-center justify-center rounded-xs border px-5 text-[0.9375rem] font-semibold whitespace-nowrap text-white transition-colors"
+              >
+                Subscribe
+              </button>
+            </div>
+            <p class="text-ink-secondary m-0 text-xs">
+              By subscribing you agree to our{' '}
+              <a href="/privacy-policy/" class="underline underline-offset-2 hover:text-accent">
+                Privacy Policy
+              </a>
+              .
+            </p>
+          </form>
+        ) : (
+          <form
+            data-newsletter-unconfigured
+            data-status-target={statusId}
+            class="flex flex-col gap-2.5"
+          >
+            <label for={inputId} class="sr-only">
+              Email address
+            </label>
+            <div class="flex flex-col gap-2.5 sm:flex-row">
+              <input
+                id={inputId}
+                type="email"
+                name="email"
+                required
+                autocomplete="email"
+                placeholder="you@domain.com"
+                class="bg-canvas text-ink border-border-strong focus:border-accent h-[46px] flex-1 rounded-xs border px-3.5 text-base"
+              />
+              <button
+                type="submit"
+                class="bg-accent border-accent hover:bg-accent-hover hover:border-accent-hover inline-flex h-[46px] cursor-pointer items-center justify-center rounded-xs border px-5 text-[0.9375rem] font-semibold whitespace-nowrap text-white transition-colors"
+              >
+                Subscribe
+              </button>
+            </div>
+            <p class="text-ink-secondary m-0 text-xs">
+              Email delivery is provider-independent and awaiting activation. You can follow all
+              new dispatches immediately via{' '}
+              <a href="/rss.xml" class="text-accent underline underline-offset-2">
+                RSS (/rss.xml)
+              </a>
+              .
+            </p>
+            <p
+              id={statusId}
+              role="status"
+              aria-live="polite"
+              hidden
+              class="border-hairline bg-subtle text-ink m-0 rounded-xs border px-3 py-2 text-[0.8125rem]"
+            />
+          </form>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-newsletter-unconfigured]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const targetId = form.dataset.statusTarget;
+      const statusEl = targetId ? document.getElementById(targetId) : null;
+      if (statusEl) {
+        statusEl.textContent =
+          'No email newsletter provider is connected yet, so your address was not stored. Please use the RSS feed (/rss.xml) until an email service is configured.';
+        statusEl.hidden = false;
+      }
+    });
+  });
+</script>

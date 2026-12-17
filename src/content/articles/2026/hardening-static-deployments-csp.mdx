@@ -1,0 +1,41 @@
+---
+title: "Hardening Static Web Deployments With Content Security Policies"
+description: "Sample cybersecurity guide covering HTTP response headers, Content Security Policy directives, and build-pipeline provenance checks."
+category: "cybersecurity"
+tags:
+  - "appsec"
+  - "security-headers"
+  - "cloudflare"
+author: "systems-desk"
+publishedAt: 2026-12-14
+featured: true
+featuredOrder: 3
+draft: false
+coverImage: "../../../assets/images/articles/2026/security-boundary.png"
+coverImageAlt: "Hexagonal security boundary diagram representing HTTP defense-in-depth headers"
+isSample: true
+---
+
+*Note: This is a sample cybersecurity article used to verify syntax-highlighted configuration blocks and category filtering.*
+
+Static hosting removes database and application-server attack surfaces, but client-side browser defenses remain essential. Misconfigured third-party scripts or missing framing headers can still expose readers to clickjacking or unintended script execution.
+
+## Essential Response Headers
+
+Every static publication served from an edge CDN should emit a baseline set of defensive response headers:
+
+- `X-Content-Type-Options: nosniff` prevents MIME-type sniffing.
+- `X-Frame-Options: DENY` and `frame-ancestors 'none'` block unauthorized framing.
+- `Referrer-Policy: strict-origin-when-cross-origin` limits cross-origin URL leakage.
+
+```text
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+```
+
+## Protecting Preview Deployments From Indexing
+
+Pull request preview environments allow editors to review drafts safely before merging. Serving a restrictive `robots.txt` on non-production branches ensures staging URLs do not compete with canonical production pages in search results.

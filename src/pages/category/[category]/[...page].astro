@@ -1,0 +1,93 @@
+---
+import type { GetStaticPaths } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import { EDITORIAL_CONFIG } from '../../../config/editorial';
+import ArchiveLayout from '../../../layouts/ArchiveLayout.astro';
+import {
+  getOrderedCategories,
+  getPublishedArticles,
+  type EnrichedArticle,
+} from '../../../utils/articles';
+
+interface PageSlice {
+  data: EnrichedArticle[];
+  currentPage: number;
+  lastPage: number;
+  total: number;
+  url: {
+    prev?: string;
+    next?: string;
+  };
+}
+
+interface Props {
+  category: CollectionEntry<'categories'>;
+  page: PageSlice;
+}
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const [categories, allArticles] = await Promise.all([
+    getOrderedCategories(),
+    getPublishedArticles(),
+  ]);
+
+  const paths = [];
+
+  for (const category of categories) {
+    const categoryArticles = allArticles.filter((item) => item.category.id === category.id);
+
+    if (categoryArticles.length === 0) {
+      paths.push({
+        params: { category: category.id, page: undefined },
+        props: {
+          category,
+          page: {
+            data: [] as EnrichedArticle[],
+            currentPage: 1,
+            lastPage: 1,
+            total: 0,
+            url: {},
+          },
+        },
+      });
+    } else {
+      paths.push(
+        ...paginate(categoryArticles, {
+          params: { category: category.id },
+          pageSize: EDITORIAL_CONFIG.archivePageSize,
+          props: { category },
+        })
+      );
+    }
+  }
+
+  return paths;
+}) satisfies GetStaticPaths;
+
+const { category, page } = Astro.props;
+const basePath = `/category/${category.id}/`;
+const pageSuffix = page.currentPage > 1 ? ` — Page ${page.currentPage}` : '';
+---
+
+<ArchiveLayout
+  eyebrow="Topic Archive"
+  title={`${category.data.name}${pageSuffix}`}
+  seoTitle={`${category.data.seoTitle}${pageSuffix}`}
+  description={category.data.description}
+  seoDescription={category.data.seoDescription}
+  totalCount={page.total}
+  articles={page.data}
+  breadcrumbs={[
+    { label: 'Home', href: '/' },
+    { label: category.data.name },
+  ]}
+  currentPage={page.currentPage}
+  lastPage={page.lastPage}
+  prevUrl={page.url.prev}
+  nextUrl={page.url.next}
+  basePath={basePath}
+  showCategorySwitcher={true}
+  activeCategorySlug={category.id}
+  emptyTitle={`No articles in ${category.data.name} yet`}
+  emptyDescription={`New reporting and technical essays for ${category.data.name} will appear here once published. Explore our other categories or search the archive in the meantime.`}
+/>

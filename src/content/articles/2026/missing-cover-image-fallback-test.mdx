@@ -1,0 +1,25 @@
+---
+title: "Testing Missing Cover Image Fallbacks in Editorial Cards"
+description: "Sample software development article intentionally omitting a cover image to verify graceful fallback rendering across cards and article detail pages."
+category: "software-development"
+tags:
+  - "astro"
+  - "accessibility"
+  - "ui-resilience"
+author: "systems-desk"
+publishedAt: 2026-12-10
+featured: false
+draft: false
+isSample: true
+---
+
+*Note: This sample article intentionally omits `coverImage` and `coverImageAlt` in frontmatter to verify that cards, article headers, and Open Graph fallbacks render cleanly without broken images.*
+
+Resilient editorial templates should never crash or display broken image icons when an article is published without cover artwork—such as brief technical notes, errata, or text-first essays.
+
+## Designing Intentional Typographic Fallbacks
+
+When `coverImage` is absent:
+- `ArticleCard` displays a clean framed typographic surface matching the card aspect ratio so grid alignment stays intact.
+- `ArticleLayout` omits the hero figure block cleanly and moves straight from the byline into the Table of Contents and article prose.
+- `SeoHead` falls back to `/og-default.png` for social link previews.

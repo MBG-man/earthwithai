@@ -1,0 +1,54 @@
+---
+import { SITE_CONFIG } from '../config/site';
+import StaticPageLayout from '../layouts/StaticPageLayout.astro';
+
+const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Terms of Service' }];
+---
+
+<StaticPageLayout
+  eyebrow="Legal & Terms"
+  title="Terms of Service"
+  description={`Terms governing access to and use of articles, code examples, and materials published on ${SITE_CONFIG.name}.`}
+  updatedLabel="Last updated: December 16, 2026"
+  breadcrumbs={breadcrumbs}
+>
+  <h2>1. Acceptance of Terms</h2>
+  <p>
+    By accessing or reading {SITE_CONFIG.name} ({SITE_CONFIG.url}), you agree to these Terms of
+    Service. If you do not agree, please discontinue use of the site.
+  </p>
+
+  <h2>2. Editorial Content &amp; Intellectual Property</h2>
+  <p>
+    Unless explicitly stated otherwise on an individual page, all original articles, editorial
+    diagrams, and site design elements published on {SITE_CONFIG.name} remain the property of their
+    respective authors and {SITE_CONFIG.name}. Short excerpts may be quoted for commentary or
+    citation with clear attribution and a link back to the canonical article URL.
+  </p>
+
+  <h2>3. Technical Tutorials &amp; Code Examples</h2>
+  <p>
+    Code snippets and configuration examples published in articles are provided for educational and
+    informational purposes without warranty of any kind. Always review, test, and audit code and
+    security configurations before deploying them into production environments.
+  </p>
+
+  <h2>4. Acceptable Use</h2>
+  <p>
+    You agree not to attempt to disrupt hosting infrastructure, bypass access controls, or scrape
+    content in a manner that degrades service availability for other readers.
+  </p>
+
+  <h2>5. Limitation of Liability</h2>
+  <p>
+    To the fullest extent permitted by applicable law, {SITE_CONFIG.name} and its contributors
+    shall not be liable for any direct, indirect, incidental, or consequential damages arising from
+    your use of published articles or code samples.
+  </p>
+
+  <h2>6. Contact</h2>
+  <p>
+    Questions regarding these terms may be sent to{' '}
+    <a href={`mailto:${SITE_CONFIG.contact.editorial}`}>{SITE_CONFIG.contact.editorial}</a>.
+  </p>
+</StaticPageLayout>

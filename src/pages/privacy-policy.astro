@@ -1,0 +1,62 @@
+---
+import Callout from '../components/mdx/Callout.astro';
+import { SITE_CONFIG } from '../config/site';
+import StaticPageLayout from '../layouts/StaticPageLayout.astro';
+
+const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Privacy Policy' }];
+---
+
+<StaticPageLayout
+  eyebrow="Legal & Privacy"
+  title="Privacy Policy"
+  description={`How ${SITE_CONFIG.name} handles website analytics, infrastructure logs, and reader privacy.`}
+  updatedLabel="Last updated: December 16, 2026"
+  breadcrumbs={breadcrumbs}
+>
+  <Callout type="note" title="Plain-English Summary">
+    <p>
+      {SITE_CONFIG.name} is a static editorial publication. We do not maintain user accounts, run
+      personalized ad networks, or sell reader data. When production analytics are enabled, we use
+      Google Analytics 4 strictly to measure aggregate readership and site performance.
+    </p>
+  </Callout>
+
+  <h2>1. Information We Collect</h2>
+  <p>
+    Because this website is delivered as static pages without user accounts or login forms, we do
+    not directly collect names, passwords, or payment details from visitors browsing articles.
+  </p>
+
+  <h2>2. Analytics &amp; Hosting Infrastructure</h2>
+  <ul>
+    <li>
+      <strong>Google Analytics 4:</strong> In production environments configured with a GA4
+      measurement ID, aggregated usage metrics (such as page views, referral sources, and general
+      device categories) may be collected with IP anonymization enabled.
+    </li>
+    <li>
+      <strong>Edge Hosting (Cloudflare Pages):</strong> Standard HTTP request metadata (such as IP
+      address, user-agent, and request timestamp) is processed transiently by our CDN provider to
+      deliver pages securely and mitigate abusive traffic.
+    </li>
+  </ul>
+
+  <h2>3. Email &amp; Newsletter Communications</h2>
+  <p>
+    If you contact our editorial desk by email, your message and email address are used solely to
+    respond to your inquiry. If a third-party newsletter provider is enabled in the future, this
+    policy will be updated to identify that provider prior to collecting email subscriptions.
+  </p>
+
+  <h2>4. External Links</h2>
+  <p>
+    Articles may reference external documentation, source repositories, or research papers. We are
+    not responsible for the privacy practices of external websites.
+  </p>
+
+  <h2>5. Contact Regarding Privacy</h2>
+  <p>
+    For privacy questions or data inquiries, email{' '}
+    <a href={`mailto:${SITE_CONFIG.contact.editorial}`}>{SITE_CONFIG.contact.editorial}</a>.
+  </p>
+</StaticPageLayout>

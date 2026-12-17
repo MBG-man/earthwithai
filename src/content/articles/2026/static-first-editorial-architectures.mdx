@@ -1,0 +1,48 @@
+---
+title: "Static-First Editorial Architectures for High-Traffic Web Publishing"
+description: "Sample software engineering article examining static HTML generation, build-time content validation, and edge caching trade-offs."
+category: "software-development"
+tags:
+  - "astro"
+  - "architecture"
+  - "performance"
+  - "typescript"
+author: "systems-desk"
+publishedAt: 2026-12-15
+featured: true
+featuredOrder: 2
+draft: false
+coverImage: "../../../assets/images/articles/2026/software-architecture.png"
+coverImageAlt: "Three-stage pipeline diagram illustrating build-time compilation and static edge delivery"
+coverImageCaption: "Build-time compilation shifts schema validation and asset optimization away from reader requests."
+isSample: true
+---
+import Callout from '../../../components/mdx/Callout.astro';
+import Figure from '../../../components/mdx/Figure.astro';
+import archDiagram from '../../../assets/images/articles/2026/software-architecture.png';
+
+*Note: This is a sample software development article included to verify inline MDX figures, headings, and archive categorization.*
+
+Editorial publications have distinct traffic characteristics: content changes only when an article is published or updated, while reads can spike sharply when a story is shared widely. Generating static HTML at build time aligns the runtime architecture with that read-heavy reality.
+
+## Separating Build Complexity From Runtime Delivery
+
+In a server-rendered CMS stack, every uncached page request exercises template rendering, database queries, and runtime middleware. In a static-first architecture, schema validation, syntax highlighting, and image resizing execute once during continuous integration.
+
+<Callout type="tip" title="Zero-Runtime Content Safety">
+  Validating Markdown frontmatter with strict Zod schemas during the build prevents malformed dates, missing descriptions, or broken category references from reaching production.
+</Callout>
+
+## Responsive Image Processing at Build Time
+
+Generating AVIF and WebP variants with explicit width and height attributes keeps layout shifts near zero while avoiding oversized image transfers on mobile connections.
+
+<Figure
+  src={archDiagram}
+  alt="Three-stage pipeline diagram showing source validation, static generation, and CDN distribution"
+  caption="Inline figure component processed through Astro's built-in image optimization pipeline."
+/>
+
+### Maintaining Long-Term URL Stability
+
+Decoupling article URLs from category prefixes ensures that reorganizing editorial taxonomy never breaks external links or search indexing.

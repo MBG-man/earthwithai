@@ -1,0 +1,8 @@
+{
+  "name": "Software Development",
+  "description": "Engineering essays on systems architecture, TypeScript, Rust, testing strategies, databases, and maintainable web platforms.",
+  "seoTitle": "Software Development — Engineering & Architecture",
+  "seoDescription": "Practical software development articles covering system architecture, compilers, databases, testing, and modern web engineering.",
+  "order": 2,
+  "icon": "code-2"
+}

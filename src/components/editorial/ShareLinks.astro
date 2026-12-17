@@ -1,0 +1,80 @@
+---
+import { Link, Mail, Share2 } from '@lucide/astro';
+
+interface Props {
+  title: string;
+  url: string;
+}
+
+const { title, url } = Astro.props;
+const encodedUrl = encodeURIComponent(url);
+const encodedTitle = encodeURIComponent(title);
+const xShareUrl = `https://x.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`;
+const linkedInShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
+const mailShareUrl = `mailto:?subject=${encodedTitle}&body=${encodedUrl}`;
+---
+
+<div class="border-hairline flex flex-wrap items-center justify-between gap-3.5 border-y py-4.5">
+  <span class="eyebrow text-ink-secondary">Share This Article</span>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <button
+      type="button"
+      data-copy-share-url={url}
+      class="border-border-strong bg-surface text-ink hover:border-accent hover:text-accent inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xs border px-3.5 text-[0.8125rem] font-medium transition-colors"
+    >
+      <Link class="h-3.5 w-3.5" aria-hidden="true" />
+      <span>Copy link</span>
+    </button>
+
+    <a
+      href={xShareUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="border-border-strong bg-surface text-ink hover:border-accent hover:text-accent inline-flex min-h-10 items-center gap-1.5 rounded-xs border px-3.5 text-[0.8125rem] font-medium no-underline transition-colors"
+    >
+      <Share2 class="h-3.5 w-3.5" aria-hidden="true" />
+      <span>Share on X</span>
+    </a>
+
+    <a
+      href={linkedInShareUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="border-border-strong bg-surface text-ink hover:border-accent hover:text-accent inline-flex min-h-10 items-center gap-1.5 rounded-xs border px-3.5 text-[0.8125rem] font-medium no-underline transition-colors"
+    >
+      <span>LinkedIn</span>
+    </a>
+
+    <a
+      href={mailShareUrl}
+      class="border-border-strong bg-surface text-ink hover:border-accent hover:text-accent inline-flex min-h-10 items-center gap-1.5 rounded-xs border px-3.5 text-[0.8125rem] font-medium no-underline transition-colors"
+    >
+      <Mail class="h-3.5 w-3.5" aria-hidden="true" />
+      <span>Email</span>
+    </a>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-share-url]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const shareUrl = button.dataset.copyShareUrl ?? window.location.href;
+      const label = button.querySelector('span');
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        if (label) {
+          const original = label.textContent;
+          label.textContent = 'Copied';
+          setTimeout(() => {
+            label.textContent = original;
+          }, 1800);
+        }
+      } catch {
+        if (label) {
+          label.textContent = 'Copy unavailable';
+        }
+      }
+    });
+  });
+</script>

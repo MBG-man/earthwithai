@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EarthWithAI — Independent Reporting on AI, Software &amp; Technology</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./design-tokens.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Desktop Editorial Utility Strip -->
+  <div class="masthead-strip">
+    <div class="container masthead-strip__inner">
+      <span>Independent Global Reporting on AI, Software Engineering &amp; Critical Systems</span>
+      <div class="masthead-strip__links">
+        <span>December 16, 2026</span>
+        <a href="#newsletter">Weekly Brief</a>
+        <a href="#">RSS Feed</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Primary Navigation Header -->
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a href="./homepage.html" class="brand" aria-label="EarthWithAI Home">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="26" height="26" rx="2" stroke="#151A23" stroke-width="1.75"/>
+          <circle cx="14" cy="14" r="7" stroke="#151A23" stroke-width="1.5"/>
+          <line x1="14" y1="3" x2="14" y2="25" stroke="#151A23" stroke-width="1.25"/>
+          <line x1="3" y1="14" x2="25" y2="14" stroke="#151A23" stroke-width="1.25"/>
+          <circle cx="19" cy="9" r="3" fill="#4263EB"/>
+        </svg>
+        <span class="brand__wordmark">EarthWithAI</span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary categories">
+        <a href="#ai-tech">Artificial Intelligence</a>
+        <a href="#software-dev">Software Dev</a>
+        <a href="#latest">Cybersecurity</a>
+        <a href="#ai-tech">Technology</a>
+        <a href="#latest">Innovation</a>
+        <a href="#tutorials">Tutorials</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#footer" class="header-about-link">About</a>
+        <a href="#search-placeholder" class="search-btn-desktop" aria-label="Search articles">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <span>Search</span>
+        </a>
+        <a href="#search-placeholder" class="icon-btn search-btn-mobile" aria-label="Search articles">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+        </a>
+        <button type="button" class="icon-btn menu-toggle-btn" id="open-drawer-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Thumb-Scrollable Topic Rail -->
+    <nav class="mobile-topic-rail" aria-label="Quick topic filters">
+      <a href="./homepage.html" class="is-active">All</a>
+      <a href="#ai-tech">Artificial Intelligence</a>
+      <a href="#software-dev">Software Dev</a>
+      <a href="#latest">Cybersecurity</a>
+      <a href="#ai-tech">Technology</a>
+      <a href="#latest">Innovation</a>
+      <a href="#tutorials">Tutorials</a>
+    </nav>
+  </header>
+
+  <!-- Purpose-Built Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Site navigation" hidden>
+    <div class="mobile-drawer__top">
+      <span class="brand__wordmark">EarthWithAI</span>
+      <button type="button" class="icon-btn" id="close-drawer-btn" aria-label="Close navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <form class="mobile-drawer__search" action="#" role="search">
+      <label for="drawer-search-input" class="skip-link">Search archive</label>
+      <input id="drawer-search-input" type="search" placeholder="Search articles, topics, guides..." />
+    </form>
+
+    <p class="mobile-drawer__label">Editorial Sections</p>
+    <ul class="mobile-drawer__list">
+      <li><a href="#ai-tech"><span class="mobile-drawer__cat">Artificial Intelligence</span><span class="mobile-drawer__desc">LLMs, agent architectures, inference &amp; safety</span></a></li>
+      <li><a href="#software-dev"><span class="mobile-drawer__cat">Software Development</span><span class="mobile-drawer__desc">Systems design, compilers, TypeScript &amp; Rust</span></a></li>
+      <li><a href="#latest"><span class="mobile-drawer__cat">Cybersecurity</span><span class="mobile-drawer__desc">AppSec, zero-trust &amp; threat engineering</span></a></li>
+      <li><a href="#ai-tech"><span class="mobile-drawer__cat">Technology</span><span class="mobile-drawer__desc">Silicon, cloud infrastructure &amp; hardware</span></a></li>
+      <li><a href="#latest"><span class="mobile-drawer__cat">Innovation</span><span class="mobile-drawer__desc">Photonics, quantum &amp; frontier R&amp;D</span></a></li>
+      <li><a href="#tutorials"><span class="mobile-drawer__cat">Tutorials and Guides</span><span class="mobile-drawer__desc">Step-by-step production playbooks</span></a></li>
+    </ul>
+
+    <div class="mobile-drawer__secondary">
+      <a href="#footer">About</a>
+      <a href="#footer">Contact</a>
+      <a href="#newsletter">Newsletter</a>
+      <a href="#">RSS Feed</a>
+    </div>
+  </div>
+
+  <main id="main-content">
+    <h1 class="skip-link">EarthWithAI — Global Technology, AI &amp; Software Publication</h1>
+
+    <!-- 3. Featured Editorial Story Spread -->
+    <section class="featured-spread" aria-label="Featured stories">
+      <div class="container">
+        <div class="featured-grid">
+          <!-- Primary Lead Story -->
+          <article class="card-link-group">
+            <a href="./article.html">
+              <div class="media-frame media-frame--16x10 lead-story__media">
+                <img src="./assets/hero-ai-systems.svg" alt="Architectural diagram showing deterministic checkpoints across an AI agent workflow" width="1200" height="750" />
+              </div>
+              <span class="eyebrow">Artificial Intelligence · Lead Essay</span>
+              <h2 class="lead-story__title card-title">Designing Fault-Tolerant Agentic Workflows in Production</h2>
+            </a>
+            <p class="lead-story__deck">
+              Autonomous model loops break in unpredictable ways once connected to real APIs and databases. Here is the engineering blueprint for checkpointed state machines, idempotent tool calls, and strict cost guardrails.
+            </p>
+            <div class="meta-row">
+              <span>By Elena Vance</span>
+              <span class="meta-sep">·</span>
+              <time datetime="2026-12-16">Dec 16, 2026</time>
+              <span class="meta-sep">·</span>
+              <span>9 min read</span>
+            </div>
+          </article>
+
+          <!-- Editor's Briefing Rail -->
+          <aside class="briefing-rail" aria-label="Editor's briefing">
+            <h2 class="briefing-rail__heading">Editor's Briefing</h2>
+            <div class="briefing-list">
+              <article class="briefing-item card-link-group">
+                <div>
+                  <span class="eyebrow">Cybersecurity</span>
+                  <h3 class="briefing-item__title card-title"><a href="./article.html">Post-Quantum TLS Handshakes Are Quietly Passing Latency Thresholds</a></h3>
+                  <div class="meta-row">
+                    <span>Marcus Chen</span>
+                    <span class="meta-sep">·</span>
+                    <span>6 min read</span>
+                  </div>
+                </div>
+                <a href="./article.html" class="briefing-item__thumb" tabindex="-1" aria-hidden="true">
+                  <img src="./assets/card-sec.svg" alt="" width="160" height="160" />
+                </a>
+              </article>
+
+              <article class="briefing-item card-link-group">
+                <div>
+                  <span class="eyebrow">Technology</span>
+                  <h3 class="briefing-item__title card-title"><a href="./article.html">Why Memory Bandwidth Now Governs Data-Center Economics More Than FLOPS</a></h3>
+                  <div class="meta-row">
+                    <span>Priya Nair</span>
+                    <span class="meta-sep">·</span>
+                    <span>7 min read</span>
+                  </div>
+                </div>
+                <a href="./article.html" class="briefing-item__thumb" tabindex="-1" aria-hidden="true">
+                  <img src="./assets/card-tech.svg" alt="" width="160" height="160" />
+                </a>
+              </article>
+
+              <article class="briefing-item card-link-group">
+                <div>
+                  <span class="eyebrow">Software Development</span>
+                  <h3 class="briefing-item__title card-title"><a href="./article.html">Inside the Shift Back to Static-First Web Architectures at Scale</a></h3>
+                  <div class="meta-row">
+                    <span>David Lindqvist</span>
+                    <span class="meta-sep">·</span>
+                    <span>5 min read</span>
+                  </div>
+                </div>
+                <a href="./article.html" class="briefing-item__thumb" tabindex="-1" aria-hidden="true">
+                  <img src="./assets/card-dev.svg" alt="" width="160" height="160" />
+                </a>
+              </article>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Latest Articles Grid -->
+    <section class="section-block" id="latest" aria-labelledby="heading-latest">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="heading-latest" class="section-header__title">Latest Dispatches</h2>
+          <a href="#" class="section-header__link">All stories →</a>
+        </div>
+
+        <div class="articles-grid">
+          <article class="article-card card-link-group">
+            <a href="./article.html" class="media-frame media-frame--16x9">
+              <img src="./assets/card-tech.svg" alt="Wafer-scale silicon tile layout" loading="lazy" />
+            </a>
+            <div class="article-card__body">
+              <span class="eyebrow">Technology</span>
+              <h3 class="article-card__title card-title"><a href="./article.html">Co-Packaged Optics and the End of Copper Rack Interconnects</a></h3>
+              <p class="article-card__excerpt">As cluster sizes cross tens of thousands of accelerators, optical waveguides directly on the substrate solve the thermal wall.</p>
+              <div class="meta-row article-card__meta">
+                <span>Priya Nair</span><span class="meta-sep">·</span><time datetime="2026-12-15">Dec 15</time><span class="meta-sep">·</span><span>8 min</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="article-card card-link-group">
+            <a href="./article.html" class="media-frame media-frame--16x9">
+              <img src="./assets/card-sec.svg" alt="Cryptographic security boundary hexagon" loading="lazy" />
+            </a>
+            <div class="article-card__body">
+              <span class="eyebrow">Cybersecurity</span>
+              <h3 class="article-card__title card-title"><a href="./article.html">Defending CI/CD Runners Against Ephemeral Dependency Confusion</a></h3>
+              <p class="article-card__excerpt">Practical network egress controls and cryptographic provenance checks that block supply-chain payloads before build time.</p>
+              <div class="meta-row article-card__meta">
+                <span>Marcus Chen</span><span class="meta-sep">·</span><time datetime="2026-12-14">Dec 14</time><span class="meta-sep">·</span><span>6 min</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="article-card article-card--mobile-compact card-link-group">
+            <a href="./article.html" class="media-frame media-frame--16x9">
+              <img src="./assets/card-innov.svg" alt="Photonic signal waves" loading="lazy" />
+            </a>
+            <div class="article-card__body">
+              <span class="eyebrow">Innovation</span>
+              <h3 class="article-card__title card-title"><a href="./article.html">Error-Corrected Logical Qubits Move From Lab Benchmarks to Cloud Queues</a></h3>
+              <p class="article-card__excerpt">What recent surface-code milestones actually mean for quantum chemistry workloads over the next five years.</p>
+              <div class="meta-row article-card__meta">
+                <span>Dr. Hannah Park</span><span class="meta-sep">·</span><time datetime="2026-12-13">Dec 13</time><span class="meta-sep">·</span><span>10 min</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="article-card article-card--mobile-compact card-link-group">
+            <a href="./article.html" class="media-frame media-frame--16x9">
+              <img src="./assets/card-dev.svg" alt="Compiler pipeline stages" loading="lazy" />
+            </a>
+            <div class="article-card__body">
+              <span class="eyebrow">Software Development</span>
+              <h3 class="article-card__title card-title"><a href="./article.html">Zero-Copy Serialization Patterns for High-Throughput Event Streams</a></h3>
+              <p class="article-card__excerpt">Benchmarking Cap'n Proto, FlatBuffers, and custom binary codecs when tail latency budgets drop below 200 microseconds.</p>
+              <div class="meta-row article-card__meta">
+                <span>David Lindqvist</span><span class="meta-sep">·</span><time datetime="2026-12-12">Dec 12</time><span class="meta-sep">·</span><span>11 min</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="article-card article-card--mobile-compact card-link-group">
+            <a href="./article.html" class="media-frame media-frame--16x9">
+              <img src="./assets/hero-ai-systems.svg" alt="Distributed AI verification graph" loading="lazy" />
+            </a>
+            <div class="article-card__body">
+              <span class="eyebrow">Artificial Intelligence</span>
+              <h3 class="article-card__title card-title"><a href="./article.html">Why Verification Compute Is Replacing Raw Parameter Count in Reasoning Models</a></h3>
+              <p class="article-card__excerpt">Test-time search and formal verifiers reshape how engineering teams budget latency versus accuracy.</p>
+              <div class="meta-row article-card__meta">
+                <span>Elena Vance</span><span class="meta-sep">·</span><time datetime="2026-12-11">Dec 11</time><span class="meta-sep">·</span><span>7 min</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="article-card article-card--mobile-compact card-link-group">
+            <a href="./article.html" class="media-frame media-frame--16x9">
+              <img src="./assets/card-innov.svg" alt="Edge grid wave diagram" loading="lazy" />
+            </a>
+            <div class="article-card__body">
+              <span class="eyebrow">Innovation</span>
+              <h3 class="article-card__title card-title"><a href="./article.html">Grid-Interactive Data Centers: Turning Inference Clusters Into Thermal Batteries</a></h3>
+              <p class="article-card__excerpt">How regional utilities and AI operators are co-scheduling batch training jobs around renewable curtailment windows.</p>
+              <div class="meta-row article-card__meta">
+                <span>Tomasz Kowalski</span><span class="meta-sep">·</span><time datetime="2026-12-10">Dec 10</time><span class="meta-sep">·</span><span>6 min</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. AI & Technology Editorial Sections -->
+    <section class="section-block" id="ai-tech" aria-label="Artificial Intelligence and Technology">
+      <div class="container">
+        <div class="pillar-split">
+          <!-- Artificial Intelligence Column -->
+          <div class="pillar-col--left">
+            <div class="section-header">
+              <h2 class="section-header__title">Artificial Intelligence</h2>
+              <a href="#" class="section-header__link">Explore AI →</a>
+            </div>
+
+            <article class="pillar-lead card-link-group">
+              <a href="./article.html" class="media-frame media-frame--16x10">
+                <img src="./assets/hero-ai-systems.svg" alt="AI state orchestration diagram" loading="lazy" />
+              </a>
+              <div>
+                <h3 class="pillar-lead__title card-title"><a href="./article.html">Evaluating Structured Outputs Across 14 Production LLM Gateways</a></h3>
+                <p class="article-card__excerpt">Constrained decoding eliminates malformed JSON, but latency overhead varies widely under concurrent load.</p>
+                <div class="meta-row"><span>Elena Vance</span><span class="meta-sep">·</span><span>8 min read</span></div>
+              </div>
+            </article>
+
+            <article class="pillar-brief card-link-group">
+              <h3 class="pillar-brief__title card-title"><a href="./article.html">Small Specialized Models Outperform Frontier Generalists on Schema Extraction</a></h3>
+              <div class="meta-row"><span>Dec 9, 2026</span><span class="meta-sep">·</span><span>5 min read</span></div>
+            </article>
+            <article class="pillar-brief card-link-group">
+              <h3 class="pillar-brief__title card-title"><a href="./article.html">Auditing Retrieval-Augmented Generation for Citation Drift in Legal Tech</a></h3>
+              <div class="meta-row"><span>Dec 6, 2026</span><span class="meta-sep">·</span><span>9 min read</span></div>
+            </article>
+          </div>
+
+          <!-- Technology Column -->
+          <div class="pillar-col--right">
+            <div class="section-header">
+              <h2 class="section-header__title">Technology</h2>
+              <a href="#" class="section-header__link">Explore Tech →</a>
+            </div>
+
+            <article class="pillar-lead card-link-group">
+              <a href="./article.html" class="media-frame media-frame--16x10">
+                <img src="./assets/card-tech.svg" alt="Silicon chiplet grid" loading="lazy" />
+              </a>
+              <div>
+                <h3 class="pillar-lead__title card-title"><a href="./article.html">The Quiet Maturation of UCIe Chiplets in Custom Cloud Silicon</a></h3>
+                <p class="article-card__excerpt">Standardized die-to-die interconnects let hyperscalers mix foundry nodes without redesigning entire SoCs.</p>
+                <div class="meta-row"><span>Priya Nair</span><span class="meta-sep">·</span><span>7 min read</span></div>
+              </div>
+            </article>
+
+            <article class="pillar-brief card-link-group">
+              <h3 class="pillar-brief__title card-title"><a href="./article.html">RISC-V Server Blades Enter European Sovereign Cloud Tenders</a></h3>
+              <div class="meta-row"><span>Dec 8, 2026</span><span class="meta-sep">·</span><span>6 min read</span></div>
+            </article>
+            <article class="pillar-brief card-link-group">
+              <h3 class="pillar-brief__title card-title"><a href="./article.html">Subsea Fiber Routes Across the Arctic Circle: Latency Gains vs. Repair Reality</a></h3>
+              <div class="meta-row"><span>Dec 4, 2026</span><span class="meta-sep">·</span><span>8 min read</span></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Software Development Section -->
+    <section class="section-block" id="software-dev" aria-labelledby="heading-dev">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="heading-dev" class="section-header__title">Software Development</h2>
+          <a href="#" class="section-header__link">All engineering →</a>
+        </div>
+
+        <article class="dev-feature-row card-link-group">
+          <a href="./article.html" class="media-frame media-frame--16x10">
+            <img src="./assets/card-dev.svg" alt="Three-stage software compiler diagram" loading="lazy" />
+          </a>
+          <div>
+            <span class="eyebrow">Architecture Deep Dive</span>
+            <h3 class="dev-feature-row__title card-title"><a href="./article.html">Why Modular Monoliths Are Winning Back Mid-Size Engineering Teams</a></h3>
+            <p class="lead-story__deck">
+              After a decade of premature microservice fragmentation, teams are consolidating deployment topologies while preserving strict compile-time module boundaries.
+            </p>
+            <div class="meta-row">
+              <span>By David Lindqvist</span><span class="meta-sep">·</span><time datetime="2026-12-14">Dec 14, 2026</time><span class="meta-sep">·</span><span>12 min read</span>
+            </div>
+          </div>
+        </article>
+
+        <div class="articles-grid">
+          <article class="article-card card-link-group">
+            <div class="article-card__body" style="padding-top: 0;">
+              <span class="eyebrow eyebrow--muted">TypeScript &amp; Tooling</span>
+              <h3 class="article-card__title card-title"><a href="./article.html">Zod vs. Valibot at Build Time: Static Schema Validation Patterns</a></h3>
+              <p class="article-card__excerpt">Enforcing strict editorial and API contracts in TypeScript without inflating client JavaScript bundles.</p>
+              <div class="meta-row article-card__meta"><span>6 min read</span></div>
+            </div>
+          </article>
+
+          <article class="article-card card-link-group">
+            <div class="article-card__body" style="padding-top: 0;">
+              <span class="eyebrow eyebrow--muted">Databases</span>
+              <h3 class="article-card__title card-title"><a href="./article.html">SQLite on NVMe: Benchmarking Embedded Replicas for Read-Heavy Apps</a></h3>
+              <p class="article-card__excerpt">When single-digit microsecond local reads outperform networked connection pools by two orders of magnitude.</p>
+              <div class="meta-row article-card__meta"><span>9 min read</span></div>
+            </div>
+          </article>
+
+          <article class="article-card card-link-group">
+            <div class="article-card__body" style="padding-top: 0;">
+              <span class="eyebrow eyebrow--muted">Reliability</span>
+              <h3 class="article-card__title card-title"><a href="./article.html">Deterministic Simulation Testing for Distributed Consensus Engines</a></h3>
+              <p class="article-card__excerpt">How seeded virtual clocks uncover race conditions in minutes rather than months of flaky staging runs.</p>
+              <div class="meta-row article-card__meta"><span>14 min read</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Tutorials & Guides Band -->
+    <section class="tutorials-band" id="tutorials" aria-labelledby="heading-tutorials">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="heading-tutorials" class="section-header__title">Tutorials &amp; Guides</h2>
+          <a href="#" class="section-header__link">Browse playbooks →</a>
+        </div>
+
+        <div class="tutorials-grid">
+          <article class="tutorial-item card-link-group">
+            <span class="tutorial-item__num">01 / ASTRO &amp; SEARCH</span>
+            <h3 class="tutorial-item__title card-title"><a href="./article.html">Building Zero-Backend Full-Text Search With Pagefind and Astro</a></h3>
+            <p class="tutorial-item__desc">Index thousands of Markdown articles into chunked static WASM shards with category facet filtering.</p>
+            <div class="meta-row article-card__meta"><span>12 min guide</span></div>
+          </article>
+
+          <article class="tutorial-item card-link-group">
+            <span class="tutorial-item__num">02 / CLOUDFLARE EDGE</span>
+            <h3 class="tutorial-item__title card-title"><a href="./article.html">Hardening Static Publications With CSP &amp; Immutable Cache Headers</a></h3>
+            <p class="tutorial-item__desc">Configure `_headers` and preview indexing protections on Cloudflare Pages without touching server code.</p>
+            <div class="meta-row article-card__meta"><span>8 min guide</span></div>
+          </article>
+
+          <article class="tutorial-item card-link-group">
+            <span class="tutorial-item__num">03 / AI ENGINEERING</span>
+            <h3 class="tutorial-item__title card-title"><a href="./article.html">Implementing Idempotent Tool Execution for LLM Agents</a></h3>
+            <p class="tutorial-item__desc">Prevent duplicate charges and partial writes using deterministic idempotency keys and replay logs.</p>
+            <div class="meta-row article-card__meta"><span>15 min guide</span></div>
+          </article>
+
+          <article class="tutorial-item card-link-group">
+            <span class="tutorial-item__num">04 / TECHNICAL SEO</span>
+            <h3 class="tutorial-item__title card-title"><a href="./article.html">Structuring TechArticle &amp; BreadcrumbList JSON-LD for Google Search</a></h3>
+            <p class="tutorial-item__desc">Emit validated, type-safe schema graphs from Content Collections for rich search attribution.</p>
+            <div class="meta-row article-card__meta"><span>10 min guide</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Newsletter Subscription Area -->
+    <section class="newsletter-section" id="newsletter" aria-labelledby="heading-newsletter">
+      <div class="container">
+        <div class="newsletter-card">
+          <div>
+            <span class="eyebrow">The Weekly Systems Brief</span>
+            <h2 id="heading-newsletter" class="newsletter-card__title">Sharp engineering essays, delivered every Thursday.</h2>
+            <p class="newsletter-card__desc">
+              Join 18,000+ software architects, AI engineers, and technical leaders receiving one curated digest of deep analysis and verified tutorials. Zero sponsored noise.
+            </p>
+          </div>
+
+          <form class="newsletter-form" id="newsletter-form">
+            <label for="newsletter-email" class="skip-link">Email address</label>
+            <div class="newsletter-form__row">
+              <input id="newsletter-email" type="email" name="email" placeholder="you@company.com" required autocomplete="email" />
+              <button type="submit" class="btn-primary">Subscribe</button>
+            </div>
+            <p class="newsletter-form__note">
+              By subscribing you agree to our <a href="#">Privacy Policy</a>. Unsubscribe in one click anytime.
+            </p>
+            <p class="newsletter-status" id="newsletter-status" role="status" aria-live="polite" hidden></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 9. Professional Editorial Footer -->
+  <footer class="site-footer" id="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="./homepage.html" class="brand">
+            <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <rect x="1" y="1" width="26" height="26" rx="2" stroke="#151A23" stroke-width="1.75"/>
+              <circle cx="14" cy="14" r="7" stroke="#151A23" stroke-width="1.5"/>
+              <circle cx="19" cy="9" r="3" fill="#4263EB"/>
+            </svg>
+            <span class="brand__wordmark">EarthWithAI</span>
+          </a>
+          <p class="footer-brand__desc">
+            An independent global technology publication covering artificial intelligence, software engineering, cybersecurity, and foundational systems.
+          </p>
+          <a href="#" class="eyebrow">Subscribe via RSS (/rss.xml) →</a>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Topics</h3>
+          <ul class="footer-col__list">
+            <li><a href="#ai-tech">Artificial Intelligence</a></li>
+            <li><a href="#software-dev">Software Development</a></li>
+            <li><a href="#latest">Cybersecurity</a></li>
+            <li><a href="#ai-tech">Technology</a></li>
+            <li><a href="#latest">Innovation</a></li>
+            <li><a href="#tutorials">Tutorials &amp; Guides</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Publication</h3>
+          <ul class="footer-col__list">
+            <li><a href="#">About EarthWithAI</a></li>
+            <li><a href="#">Contact &amp; Pitches</a></li>
+            <li><a href="#">Search Archive</a></li>
+            <li><a href="#">Editorial Standards</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Legal</h3>
+          <ul class="footer-col__list">
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">Security Disclosures</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 EarthWithAI. All rights reserved.</span>
+        <span>Built static-first with Astro &amp; Cloudflare Edge.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile drawer accessible toggle
+    const openBtn = document.getElementById('open-drawer-btn');
+    const closeBtn = document.getElementById('close-drawer-btn');
+    const drawer = document.getElementById('mobile-drawer');
+
+    if (openBtn && closeBtn && drawer) {
+      openBtn.addEventListener('click', () => {
+        drawer.hidden = false;
+        openBtn.setAttribute('aria-expanded', 'true');
+        closeBtn.focus();
+      });
+
+      const closeDrawer = () => {
+        drawer.hidden = true;
+        openBtn.setAttribute('aria-expanded', 'false');
+        openBtn.focus();
+      };
+
+      closeBtn.addEventListener('click', closeDrawer);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !drawer.hidden) closeDrawer();
+      });
+    }
+
+    // Prototype newsletter feedback
+    const form = document.getElementById('newsletter-form');
+    const statusEl = document.getElementById('newsletter-status');
+    if (form && statusEl) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('newsletter-email').value;
+        statusEl.textContent = `Prototype confirmation: ${email} queued for The Weekly Systems Brief.`;
+        statusEl.hidden = false;
+        form.reset();
+      });
+    }
+  </script>
+</body>
+</html>

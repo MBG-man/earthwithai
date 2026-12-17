@@ -1,0 +1,29 @@
+---
+title: "Understanding Memory Bandwidth Constraints in Modern Compute Clusters"
+description: "Sample technology article exploring how interconnect throughput and memory hierarchy shape system utilization in modern hardware."
+category: "technology"
+tags:
+  - "hardware"
+  - "architecture"
+  - "infrastructure"
+author: "editorial-desk"
+publishedAt: 2026-12-13
+featured: true
+featuredOrder: 4
+draft: false
+coverImage: "../../../assets/images/articles/2026/hardware-architecture.png"
+coverImageAlt: "Grid layout depicting tiled processor chiplets and memory interconnects"
+isSample: true
+---
+
+*Note: This is a sample technology article included to verify the Technology editorial section and homepage layout.*
+
+Peak arithmetic throughput is only one dimension of compute hardware performance. Across autoregressive inference and data-intensive workloads, moving weights and activations between memory and compute units frequently determines real-world latency.
+
+## Why Memory Hierarchy Matters
+
+When execution units spend cycles waiting on off-chip memory fetches, raising raw clock speed or adding arithmetic units yields diminishing returns. System architects evaluate high-bandwidth memory capacity alongside interconnect topology to keep compute pipelines fed.
+
+### Packaging and Interconnect Trade-Offs
+
+Modular chiplet designs allow hardware teams to combine specialized compute dies with memory controllers tailored to specific throughput targets, balancing yield constraints against latency budgets.

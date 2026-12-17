@@ -1,0 +1,88 @@
+---
+import { X } from '@lucide/astro';
+import { PRIMARY_CATEGORY_NAV, PUBLICATION_NAV } from '../../config/navigation';
+import { SITE_CONFIG } from '../../config/site';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+---
+
+<div
+  id="mobile-drawer"
+  class="bg-canvas fixed inset-0 z-50 flex flex-col overflow-y-auto px-5 pt-4 pb-8"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Site navigation"
+  hidden
+>
+  <div class="border-hairline flex items-center justify-between border-b pb-4">
+    <span class="font-serif-display text-ink text-[1.45rem] tracking-[-0.02em]">
+      {SITE_CONFIG.name}
+    </span>
+    <button
+      type="button"
+      id="close-drawer-btn"
+      class="text-ink hover:bg-subtle inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xs transition-colors"
+      aria-label="Close navigation menu"
+    >
+      <X class="h-5 w-5" aria-hidden="true" />
+    </button>
+  </div>
+
+  <form action="/search/" method="get" role="search" class="mt-5">
+    <label for="mobile-drawer-search" class="sr-only">Search articles</label>
+    <input
+      id="mobile-drawer-search"
+      name="q"
+      type="search"
+      placeholder="Search articles, topics, guides..."
+      class="bg-surface text-ink border-border-strong focus:border-accent placeholder:text-ink-muted h-12 w-full rounded-xs border px-3.5 text-base"
+    />
+  </form>
+
+  <p class="eyebrow text-ink-muted mt-6 mb-2">Editorial Sections</p>
+  <ul class="m-0 list-none p-0">
+    {
+      PRIMARY_CATEGORY_NAV.map((item) => {
+        const isActive = currentPath.startsWith(item.href);
+        return (
+          <li class="border-hairline border-b">
+            <a
+              href={item.href}
+              aria-current={isActive ? 'page' : undefined}
+              class="flex flex-col py-3.5"
+            >
+              <span
+                class:list={[
+                  'font-serif-display text-xl',
+                  isActive ? 'text-accent' : 'text-ink',
+                ]}
+              >
+                {item.label}
+              </span>
+              {item.description && (
+                <span class="text-ink-secondary mt-0.5 text-[0.8125rem]">{item.description}</span>
+              )}
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+
+  <div class="mt-6 grid grid-cols-2 gap-3">
+    {
+      PUBLICATION_NAV.map((link) => (
+        <a
+          href={link.href}
+          class="text-ink-secondary hover:text-accent py-2 text-[0.9375rem] font-medium"
+        >
+          {link.label}
+        </a>
+      ))
+    }
+  </div>
+</div>

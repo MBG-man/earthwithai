@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+  <rect width="1200" height="750" fill="#151A23"/>
+  <g stroke="#262F3F" stroke-width="1">
+    <line x1="0" y1="150" x2="1200" y2="150"/>
+    <line x1="0" y1="300" x2="1200" y2="300"/>
+    <line x1="0" y1="450" x2="1200" y2="450"/>
+    <line x1="0" y1="600" x2="1200" y2="600"/>
+    <line x1="200" y1="0" x2="200" y2="750"/>
+    <line x1="400" y1="0" x2="400" y2="750"/>
+    <line x1="600" y1="0" x2="600" y2="750"/>
+    <line x1="800" y1="0" x2="800" y2="750"/>
+    <line x1="1000" y1="0" x2="1000" y2="750"/>
+  </g>
+  <circle cx="600" cy="375" r="245" fill="none" stroke="#2D374B" stroke-width="1.5"/>
+  <circle cx="600" cy="375" r="165" fill="none" stroke="#4263EB" stroke-width="2" stroke-dasharray="6 8"/>
+  <circle cx="600" cy="375" r="88" fill="#1C2331" stroke="#F7F7F4" stroke-width="1.5"/>
+  <g stroke="#4263EB" stroke-width="2">
+    <line x1="280" y1="220" x2="525" y2="330"/>
+    <line x1="280" y1="530" x2="525" y2="420"/>
+    <line x1="920" y1="220" x2="675" y2="330"/>
+    <line x1="920" y1="530" x2="675" y2="420"/>
+  </g>
+  <rect x="190" y="180" width="140" height="76" rx="3" fill="#1C2331" stroke="#4C586E" stroke-width="1.5"/>
+  <rect x="190" y="494" width="140" height="76" rx="3" fill="#1C2331" stroke="#4C586E" stroke-width="1.5"/>
+  <rect x="870" y="180" width="140" height="76" rx="3" fill="#1C2331" stroke="#4C586E" stroke-width="1.5"/>
+  <rect x="870" y="494" width="140" height="76" rx="3" fill="#1C2331" stroke="#4C586E" stroke-width="1.5"/>
+  <circle cx="600" cy="375" r="14" fill="#4263EB"/>
+</svg>

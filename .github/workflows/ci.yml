@@ -1,0 +1,35 @@
+name: Editorial & Build CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type and schema validation
+        run: npm run check
+
+      - name: Lint code
+        run: npm run lint
+
+      - name: Production static build
+        run: npm run build
+
+      - name: Verify SEO, sitemap, drafts, and internal links
+        run: npm run verify:seo

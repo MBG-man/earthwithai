@@ -1,0 +1,117 @@
+---
+import Breadcrumbs from '../components/common/Breadcrumbs.astro';
+import { SITE_CONFIG } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { buildBreadcrumbJsonLd } from '../utils/seo';
+
+const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Contact' }];
+
+const channels = [
+  {
+    label: 'Editorial & Article Pitches',
+    email: SITE_CONFIG.contact.editorial,
+    note: 'Technical article proposals, architecture essays, and guest contributor inquiries.',
+  },
+  {
+    label: 'Corrections & Fact-Checking',
+    email: SITE_CONFIG.contact.corrections,
+    note: 'Report technical inaccuracies, outdated code samples, or attribution issues.',
+  },
+  {
+    label: 'Security Disclosures',
+    email: SITE_CONFIG.contact.security,
+    note: 'Responsible disclosure of vulnerabilities affecting this website or build pipeline.',
+  },
+  {
+    label: 'Partnerships & Press',
+    email: SITE_CONFIG.contact.partnerships,
+    note: 'Press inquiries, syndication requests, and institutional communications.',
+  },
+];
+---
+
+<BaseLayout
+  title="Contact"
+  description={`Contact ${SITE_CONFIG.name} for editorial pitches, technical corrections, security disclosures, or press inquiries.`}
+  structuredData={[buildBreadcrumbJsonLd(breadcrumbs)]}
+  showTopicRail={false}
+>
+  <section class="pt-7 pb-16 lg:pt-12 lg:pb-20">
+    <div class="editorial-container">
+      <div class="border-ink mb-10 border-t-2 pt-5 pb-7">
+        <Breadcrumbs items={breadcrumbs} />
+        <span class="eyebrow text-accent">Editorial Desk</span>
+        <h1 class="font-serif-display text-ink mt-2.5 mb-3 text-[2.25rem] leading-[1.1] tracking-[-0.02em] lg:text-[2.875rem]">
+          Contact {SITE_CONFIG.name}
+        </h1>
+        <p class="text-ink-secondary m-0 max-w-[60ch] text-base leading-relaxed lg:text-lg">
+          Reach the appropriate desk directly by email. Keeping communication direct avoids
+          unnecessary form backends and ensures messages reach the right maintainer.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-[5fr_7fr] lg:gap-14">
+        <div class="editorial-prose">
+          <h2 class="mt-0!">Submission Guidelines</h2>
+          <p>
+            If you are pitching an engineering deep dive or tutorial, please include a short
+            outline covering the target audience, the concrete problem addressed, and what makes
+            your implementation or analysis verifiable.
+          </p>
+          <p>
+            For factual or code corrections, include the article URL and the specific section in
+            question so our editors can verify and update the page.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {
+            channels.map((channel) => (
+              <div class="border-border-strong bg-surface flex flex-col justify-between rounded-xs border p-5">
+                <div>
+                  <h2 class="font-serif-display text-ink m-0 mb-1.5 text-xl">{channel.label}</h2>
+                  <p class="text-ink-secondary m-0 mb-4 text-sm leading-relaxed">{channel.note}</p>
+                </div>
+
+                <div class="border-hairline flex flex-col gap-2 border-t pt-3.5">
+                  <a
+                    href={`mailto:${channel.email}`}
+                    class="text-accent hover:text-accent-hover text-sm font-semibold break-all underline underline-offset-3"
+                  >
+                    {channel.email}
+                  </a>
+                  <button
+                    type="button"
+                    data-copy-email={channel.email}
+                    class="border-border-strong bg-canvas text-ink hover:border-accent hover:text-accent inline-flex min-h-9 w-fit cursor-pointer items-center rounded-xs border px-3 text-xs font-medium transition-colors"
+                  >
+                    Copy email
+                  </button>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const email = btn.dataset.copyEmail;
+      if (!email) return;
+      try {
+        await navigator.clipboard.writeText(email);
+        const original = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(() => {
+          btn.textContent = original;
+        }, 1600);
+      } catch {
+        btn.textContent = 'Copy unavailable';
+      }
+    });
+  });
+</script>

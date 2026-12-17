@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Geometric illustration of photonic optical interconnects">
+  <rect width="800" height="450" fill="#EDF2FF"/>
+  <path d="M0 320 Q 250 100 500 260 T 800 140" fill="none" stroke="#4263EB" stroke-width="3"/>
+  <path d="M0 360 Q 250 140 500 300 T 800 180" fill="none" stroke="#151A23" stroke-width="2"/>
+  <circle cx="250" cy="204" r="10" fill="#151A23"/>
+  <circle cx="500" cy="260" r="12" fill="#4263EB"/>
+</svg>

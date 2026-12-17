@@ -1,0 +1,150 @@
+---
+import Breadcrumbs from '../components/common/Breadcrumbs.astro';
+import Pagination from '../components/common/Pagination.astro';
+import ArticleCard from '../components/editorial/ArticleCard.astro';
+import NewsletterBanner from '../components/editorial/NewsletterBanner.astro';
+import { PRIMARY_CATEGORY_NAV } from '../config/navigation';
+import type { EnrichedArticle } from '../utils/articles';
+import { buildBreadcrumbJsonLd, type BreadcrumbItem } from '../utils/seo';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  seoTitle?: string;
+  description: string;
+  seoDescription?: string;
+  totalCount: number;
+  articles: EnrichedArticle[];
+  breadcrumbs: BreadcrumbItem[];
+  currentPage?: number;
+  lastPage?: number;
+  prevUrl?: string;
+  nextUrl?: string;
+  basePath: string;
+  noindex?: boolean;
+  showCategorySwitcher?: boolean;
+  activeCategorySlug?: string;
+  emptyTitle?: string;
+  emptyDescription?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  seoTitle,
+  description,
+  seoDescription,
+  totalCount,
+  articles,
+  breadcrumbs,
+  currentPage = 1,
+  lastPage = 1,
+  prevUrl,
+  nextUrl,
+  basePath,
+  noindex = false,
+  showCategorySwitcher = false,
+  activeCategorySlug,
+  emptyTitle = 'No published articles yet',
+  emptyDescription = 'There are currently no published articles in this section. Browse our other editorial topics or check back soon.',
+} = Astro.props;
+
+const structuredData = [buildBreadcrumbJsonLd(breadcrumbs)];
+const countLabel = `${totalCount} ${totalCount === 1 ? 'article' : 'articles'}`;
+---
+
+<BaseLayout
+  title={seoTitle ?? title}
+  description={seoDescription ?? description}
+  prevUrl={prevUrl}
+  nextUrl={nextUrl}
+  noindex={noindex}
+  structuredData={structuredData}
+>
+  <section class="pt-7 pb-12 lg:pt-11 lg:pb-16">
+    <div class="editorial-container">
+      <div class="border-ink border-t-2 pt-5 pb-8">
+        <Breadcrumbs items={breadcrumbs} />
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span class="eyebrow text-accent">{eyebrow}</span>
+          <span class="text-ink-secondary text-[0.8125rem] font-medium">{countLabel}</span>
+        </div>
+
+        <h1 class="font-serif-display text-ink mt-2.5 mb-3 text-[2.25rem] leading-[1.1] tracking-[-0.02em] lg:text-[2.875rem]">
+          {title}
+        </h1>
+        <p class="text-ink-secondary m-0 max-w-[65ch] text-base leading-relaxed lg:text-lg">
+          {description}
+        </p>
+
+        {showCategorySwitcher && (
+          <nav
+            class="border-hairline no-scrollbar mt-7 flex items-center gap-5 overflow-x-auto border-t pt-4"
+            aria-label="Browse categories"
+          >
+            {PRIMARY_CATEGORY_NAV.map((cat) => {
+              const isCurrent =
+                activeCategorySlug && cat.href === `/category/${activeCategorySlug}/`;
+              return (
+                <a
+                  href={cat.href}
+                  aria-current={isCurrent ? 'page' : undefined}
+                  class:list={[
+                    'border-b-2 pb-1.5 text-sm font-medium whitespace-nowrap transition-colors',
+                    isCurrent
+                      ? 'border-accent text-ink'
+                      : 'text-ink-secondary hover:text-ink border-transparent',
+                  ]}
+                >
+                  {cat.label}
+                </a>
+              );
+            })}
+          </nav>
+        )}
+      </div>
+
+      {articles.length > 0 ? (
+        <>
+          <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-10">
+            {articles.map((item, idx) => (
+              <ArticleCard article={item} headingLevel={2} eager={idx === 0 && currentPage === 1} />
+            ))}
+          </div>
+
+          <Pagination
+            currentPage={currentPage}
+            lastPage={lastPage}
+            prevUrl={prevUrl}
+            nextUrl={nextUrl}
+            basePath={basePath}
+          />
+        </>
+      ) : (
+        <div class="border-border-strong bg-surface rounded-xs border px-6 py-12 text-center">
+          <h2 class="font-serif-display text-ink m-0 mb-2 text-2xl">{emptyTitle}</h2>
+          <p class="text-ink-secondary mx-auto mb-6 max-w-[48ch] text-[0.9375rem] leading-relaxed">
+            {emptyDescription}
+          </p>
+          <div class="flex flex-wrap justify-center gap-3">
+            <a
+              href="/"
+              class="bg-accent border-accent hover:bg-accent-hover inline-flex min-h-10 items-center rounded-xs border px-4 text-sm font-semibold text-white transition-colors"
+            >
+              Return to Homepage
+            </a>
+            <a
+              href="/search/"
+              class="border-border-strong bg-canvas text-ink hover:border-accent hover:text-accent inline-flex min-h-10 items-center rounded-xs border px-4 text-sm font-medium transition-colors"
+            >
+              Search Archive
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <NewsletterBanner id="archive-newsletter" compact />
+</BaseLayout>

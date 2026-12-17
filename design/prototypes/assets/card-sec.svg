@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Geometric illustration of cryptographic zero-trust boundary">
+  <rect width="800" height="450" fill="#151A23"/>
+  <polygon points="400,70 590,150 590,285 400,380 210,285 210,150" fill="none" stroke="#4263EB" stroke-width="2.5"/>
+  <polygon points="400,115 540,175 540,270 400,335 260,270 260,175" fill="#1D2430" stroke="#F7F7F4" stroke-width="1.5"/>
+  <circle cx="400" cy="225" r="32" fill="#4263EB"/>
+  <circle cx="400" cy="225" r="10" fill="#F7F7F4"/>
+</svg>

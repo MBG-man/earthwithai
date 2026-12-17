@@ -1,0 +1,90 @@
+---
+import { SITE_CONFIG } from '../config/site';
+import Analytics from '../components/common/Analytics.astro';
+import BaseHead from '../components/common/BaseHead.astro';
+import Footer from '../components/common/Footer.astro';
+import Header from '../components/common/Header.astro';
+import SeoHead from '../components/common/SeoHead.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+  prevUrl?: string;
+  nextUrl?: string;
+  ogImage?: string;
+  ogImageAlt?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  publishedTime?: string;
+  modifiedTime?: string;
+  section?: string;
+  tags?: string[];
+  structuredData?: Array<Record<string, unknown>>;
+  showTopicRail?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonical,
+  prevUrl,
+  nextUrl,
+  ogImage,
+  ogImageAlt,
+  ogImageWidth,
+  ogImageHeight,
+  ogType,
+  noindex,
+  publishedTime,
+  modifiedTime,
+  section,
+  tags,
+  structuredData,
+  showTopicRail = true,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={SITE_CONFIG.language}>
+  <head>
+    <BaseHead />
+    <SeoHead
+      title={title}
+      description={description}
+      canonical={canonical}
+      prevUrl={prevUrl}
+      nextUrl={nextUrl}
+      ogImage={ogImage}
+      ogImageAlt={ogImageAlt}
+      ogImageWidth={ogImageWidth}
+      ogImageHeight={ogImageHeight}
+      ogType={ogType}
+      noindex={noindex}
+      publishedTime={publishedTime}
+      modifiedTime={modifiedTime}
+      section={section}
+      tags={tags}
+      structuredData={structuredData}
+    />
+    <Analytics />
+  </head>
+  <body>
+    <a
+      href="#main-content"
+      class="bg-ink text-canvas fixed top-[-100px] left-4 z-50 rounded-xs px-4 py-2.5 text-sm font-semibold focus:top-4"
+    >
+      Skip to main content
+    </a>
+
+    <Header showTopicRail={showTopicRail} />
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <Footer />
+  </body>
+</html>

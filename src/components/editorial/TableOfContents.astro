@@ -1,0 +1,103 @@
+---
+import { ChevronDown } from '@lucide/astro';
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+  variant: 'desktop' | 'mobile';
+}
+
+const { headings, variant } = Astro.props;
+const tocHeadings = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+{
+  tocHeadings.length >= 2 && variant === 'desktop' && (
+    <aside class="sticky top-26 hidden min-[1080px]:block" aria-label="Table of contents">
+      <h2 class="eyebrow text-ink-secondary mb-3">In This Article</h2>
+      <ul class="border-hairline m-0 list-none border-l p-0" id="desktop-toc-list">
+        {tocHeadings.map((heading) => (
+          <li>
+            <a
+              href={`#${heading.slug}`}
+              data-toc-link={heading.slug}
+              class:list={[
+                'text-ink-secondary hover:text-ink -ml-px block border-l-2 border-transparent py-1.5 leading-snug transition-colors',
+                heading.depth === 3 ? 'pl-6 text-[0.78rem]' : 'pl-3.5 text-[0.8125rem]',
+              ]}
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  )
+}
+
+{
+  tocHeadings.length >= 2 && variant === 'mobile' && (
+    <details class="border-border-strong bg-surface mb-7 rounded-xs border px-4.5 py-3.5 min-[1080px]:hidden">
+      <summary class="text-ink flex cursor-pointer list-none items-center justify-between text-sm font-semibold">
+        <span>In This Article</span>
+        <ChevronDown class="h-4 w-4" aria-hidden="true" />
+      </summary>
+      <ul class="border-hairline mt-3.5 mb-0 list-none border-l p-0">
+        {tocHeadings.map((heading) => (
+          <li>
+            <a
+              href={`#${heading.slug}`}
+              class:list={[
+                'text-ink-secondary hover:text-accent block py-1.5 leading-snug no-underline',
+                heading.depth === 3 ? 'pl-6 text-[0.8125rem]' : 'pl-3.5 text-sm',
+              ]}
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
+{
+  tocHeadings.length >= 2 && variant === 'desktop' && (
+    <script>
+      const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+      const targetHeadings = tocLinks
+        .map((link) => {
+          const slug = link.dataset.tocLink;
+          return slug ? document.getElementById(slug) : null;
+        })
+        .filter((el): el is HTMLElement => el !== null);
+
+      if ('IntersectionObserver' in window && targetHeadings.length > 0) {
+        const setActive = (id: string) => {
+          for (const link of tocLinks) {
+            const isMatch = link.dataset.tocLink === id;
+            link.classList.toggle('border-accent', isMatch);
+            link.classList.toggle('border-transparent', !isMatch);
+            link.classList.toggle('text-ink', isMatch);
+            link.classList.toggle('font-semibold', isMatch);
+            link.classList.toggle('text-ink-secondary', !isMatch);
+          }
+        };
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                setActive(entry.target.id);
+                break;
+              }
+            }
+          },
+          { rootMargin: '-96px 0px -65% 0px' }
+        );
+
+        targetHeadings.forEach((heading) => observer.observe(heading));
+      }
+    </script>
+  )
+}

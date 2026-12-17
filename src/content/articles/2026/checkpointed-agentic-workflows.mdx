@@ -1,0 +1,82 @@
+---
+title: "Designing Checkpointed State Machines for Agentic Workflows"
+description: "Sample editorial article demonstrating long-form MDX formatting, tables, code blocks, and architectural diagrams for reliable workflow orchestration."
+category: "artificial-intelligence"
+tags:
+  - "ai-agents"
+  - "system-design"
+  - "reliability"
+  - "typescript"
+author: "editorial-desk"
+publishedAt: 2026-12-16
+updatedAt: 2026-12-18
+featured: true
+featuredOrder: 1
+draft: false
+coverImage: "../../../assets/images/articles/2026/ai-state-architecture.png"
+coverImageAlt: "Geometric architecture diagram representing checkpointed state transitions in an AI workflow"
+coverImageCaption: "Sample architectural diagram illustrating separated reasoning proposals and deterministic checkpoints."
+isSample: true
+---
+import KeyTakeaways from '../../../components/mdx/KeyTakeaways.astro';
+import Callout from '../../../components/mdx/Callout.astro';
+
+<KeyTakeaways>
+  <ul>
+    <li>Separate non-deterministic model proposals from deterministic state transitions.</li>
+    <li>Persist execution checkpoints after each external tool boundary so transient failures can resume safely.</li>
+    <li>Bound step counts and token budgets explicitly at the orchestrator layer.</li>
+  </ul>
+</KeyTakeaways>
+
+*Note: This is a clearly identified sample article created to verify typography, MDX components, table of contents generation, code blocks, and responsive layout behavior.*
+
+Most early workflow prototypes wrap a language model inside a loop and dispatch tool functions directly as the model emits them. Once exposed to network timeouts, rate limits, or unexpected API payloads, unguarded loops become difficult to debug and unsafe to retry.
+
+## Why Unguarded Loops Break Down
+
+Traditional request-response services fail along deterministic execution paths. By contrast, tool-calling workflows combine external network variance with probabilistic parameter generation. Without explicit boundaries, retrying a failed step can repeat side effects such as duplicate writes or repeated notifications.
+
+> "The reliability of an automated workflow depends on the invariants enforced at its state boundaries, not on assuming every external call succeeds on the first try."
+
+## Checkpointed State Transitions
+
+Modeling each step as an explicit state transition allows an orchestrator to persist intermediate outputs before advancing. If a process restarts or an upstream API returns a transient error, execution resumes from the last durable checkpoint instead of restarting from step zero.
+
+<Callout type="note" title="Implementation Simplicity">
+  You do not need a complex distributed scheduler to adopt checkpoints. An append-only step table keyed by workflow run identifier and step index is often sufficient for early production workloads.
+</Callout>
+
+### Idempotent Tool Boundaries
+
+Every mutating tool handler should accept an orchestrator-generated idempotency key derived from the run identifier and step index. If a remote service commits an action right before a client timeout, replaying the step returns the stored outcome safely.
+
+```typescript
+export async function runCheckpointedStep<T>(
+  runId: string,
+  stepIndex: number,
+  store: Map<string, T>,
+  execute: (idempotencyKey: string) => Promise<T>
+): Promise<T> {
+  const key = `${runId}:step-${stepIndex}`;
+  const existing = store.get(key);
+  if (existing !== undefined) {
+    return existing;
+  }
+
+  const result = await execute(key);
+  store.set(key, result);
+  return result;
+}
+```
+
+## Verification Checklist
+
+Before promoting a tool-calling pipeline, verify each failure condition against deterministic recovery rules:
+
+| Failure Mode | Guardrail Mechanism | Expected Recovery |
+| --- | --- | --- |
+| Upstream timeout | Bounded retry with backoff | Resume from latest checkpoint |
+| Repeated tool call | Deterministic idempotency key | Return stored step result |
+| Runaway iteration | Explicit maximum step ceiling | Halt and escalate for review |
+| Invalid arguments | Schema validation pre-check | Reject before external dispatch |

@@ -1,0 +1,167 @@
+---
+import { Menu, Search } from '@lucide/astro';
+import { PRIMARY_CATEGORY_NAV } from '../../config/navigation';
+import { SITE_CONFIG } from '../../config/site';
+import BrandMark from './BrandMark.astro';
+import MobileMenu from './MobileMenu.astro';
+
+interface Props {
+  showTopicRail?: boolean;
+}
+
+const { showTopicRail = true } = Astro.props;
+const currentPath = Astro.url.pathname;
+const todayFormatted = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+}).format(new Date());
+---
+
+<!-- Desktop Editorial Utility Strip -->
+<div class="border-hairline text-ink-secondary hidden border-b text-xs lg:block">
+  <div class="editorial-container flex h-9 items-center justify-between">
+    <span>{SITE_CONFIG.tagline}</span>
+    <div class="flex items-center gap-5">
+      <span>{todayFormatted}</span>
+      <a href="/#newsletter" class="hover:text-accent transition-colors">Newsletter</a>
+      <a href="/rss.xml" class="hover:text-accent transition-colors">RSS Feed</a>
+    </div>
+  </div>
+</div>
+
+<!-- Main Sticky Editorial Masthead -->
+<header class="border-hairline bg-canvas/95 sticky top-0 z-40 border-b backdrop-blur-sm">
+  <div class="editorial-container flex h-[60px] items-center justify-between gap-6 md:h-16 lg:h-[72px]">
+    <BrandMark />
+
+    <nav class="hidden items-center gap-6 lg:flex" aria-label="Primary categories">
+      {
+        PRIMARY_CATEGORY_NAV.map((item) => {
+          const isActive = currentPath.startsWith(item.href);
+          return (
+            <a
+              href={item.href}
+              aria-current={isActive ? 'page' : undefined}
+              class:list={[
+                'border-b-2 py-1.5 text-sm font-medium whitespace-nowrap transition-colors',
+                isActive
+                  ? 'border-accent text-ink'
+                  : 'text-ink-secondary hover:text-ink border-transparent',
+              ]}
+            >
+              {item.shortLabel ?? item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <a
+        href="/about/"
+        aria-current={currentPath === '/about/' ? 'page' : undefined}
+        class:list={[
+          'hidden px-2.5 py-2 text-sm font-medium transition-colors lg:inline-flex',
+          currentPath === '/about/' ? 'text-accent' : 'text-ink-secondary hover:text-ink',
+        ]}
+      >
+        About
+      </a>
+
+      <a
+        href="/search/"
+        aria-label="Search articles"
+        class="border-border-strong bg-surface text-ink-secondary hover:border-accent hover:text-ink hidden h-[38px] items-center gap-2 rounded-xs border px-3.5 text-[0.8125rem] font-medium transition-colors md:inline-flex"
+      >
+        <Search class="h-3.5 w-3.5" aria-hidden="true" />
+        <span>Search</span>
+      </a>
+
+      <a
+        href="/search/"
+        aria-label="Search articles"
+        class="text-ink hover:bg-subtle inline-flex min-h-11 min-w-11 items-center justify-center rounded-xs transition-colors md:hidden"
+      >
+        <Search class="h-5 w-5" aria-hidden="true" />
+      </a>
+
+      <button
+        type="button"
+        id="open-drawer-btn"
+        class="text-ink hover:bg-subtle inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xs transition-colors lg:hidden"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+      >
+        <Menu class="h-[22px] w-[22px]" aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+
+  {
+    showTopicRail && (
+      <nav
+        class="border-hairline no-scrollbar bg-canvas flex items-center gap-4 overflow-x-auto border-t px-5 py-2.5 md:px-8 lg:hidden"
+        aria-label="Quick topic filters"
+      >
+        <a
+          href="/"
+          class:list={[
+            'border-b-2 py-0.5 text-[0.8125rem] font-medium whitespace-nowrap',
+            currentPath === '/' ? 'border-accent text-accent' : 'text-ink-secondary border-transparent',
+          ]}
+        >
+          All
+        </a>
+        {PRIMARY_CATEGORY_NAV.map((item) => {
+          const isActive = currentPath.startsWith(item.href);
+          return (
+            <a
+              href={item.href}
+              class:list={[
+                'border-b-2 py-0.5 text-[0.8125rem] font-medium whitespace-nowrap',
+                isActive ? 'border-accent text-accent' : 'text-ink-secondary border-transparent',
+              ]}
+            >
+              {item.shortLabel ?? item.label}
+            </a>
+          );
+        })}
+      </nav>
+    )
+  }
+</header>
+
+<MobileMenu currentPath={currentPath} />
+
+<script>
+  const openBtn = document.getElementById('open-drawer-btn');
+  const closeBtn = document.getElementById('close-drawer-btn');
+  const drawer = document.getElementById('mobile-drawer');
+
+  if (openBtn && closeBtn && drawer) {
+    const openDrawer = () => {
+      drawer.hidden = false;
+      openBtn.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      closeBtn.focus();
+    };
+
+    const closeDrawer = () => {
+      drawer.hidden = true;
+      openBtn.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      openBtn.focus();
+    };
+
+    openBtn.addEventListener('click', openDrawer);
+    closeBtn.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !drawer.hidden) {
+        closeDrawer();
+      }
+    });
+  }
+</script>

@@ -1,0 +1,8 @@
+{
+  "name": "Tutorials and Guides",
+  "description": "Step-by-step technical walkthroughs, production configuration playbooks, and reproducible implementation guides.",
+  "seoTitle": "Tutorials and Guides — Practical Engineering Playbooks",
+  "seoDescription": "Step-by-step engineering tutorials and practical guides covering Astro, TypeScript, static search, security headers, and AI tooling.",
+  "order": 6,
+  "icon": "book-open-check"
+}

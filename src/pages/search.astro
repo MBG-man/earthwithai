@@ -1,0 +1,350 @@
+---
+import { Search, X } from '@lucide/astro';
+import Breadcrumbs from '../components/common/Breadcrumbs.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getOrderedCategories } from '../utils/articles';
+import { buildBreadcrumbJsonLd } from '../utils/seo';
+
+const categories = await getOrderedCategories();
+const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Search' }];
+---
+
+<BaseLayout
+  title="Search Archive"
+  description="Search articles across Artificial Intelligence, Software Development, Cybersecurity, Technology, Innovation, and Tutorials."
+  noindex={true}
+  structuredData={[buildBreadcrumbJsonLd(breadcrumbs)]}
+  showTopicRail={false}
+>
+  <section class="pt-7 pb-16 lg:pt-12 lg:pb-20">
+    <div class="editorial-container">
+      <div class="mx-auto max-w-[860px]">
+        <div class="border-ink border-t-2 pt-5 pb-7">
+          <Breadcrumbs items={breadcrumbs} />
+          <span class="eyebrow text-accent">Archive Lookup</span>
+          <h1 class="font-serif-display text-ink mt-2.5 mb-3 text-[2.25rem] leading-[1.1] tracking-[-0.02em] lg:text-[2.875rem]">
+            Search the Archive
+          </h1>
+          <p class="text-ink-secondary m-0 max-w-[58ch] text-base leading-relaxed">
+            Filter published dispatches by title, description, category, or tag.
+          </p>
+        </div>
+
+        <form id="search-form" role="search" class="mb-6">
+          <label for="archive-search-input" class="sr-only">
+            Search articles by title, description, category, or tag
+          </label>
+          <div class="relative flex items-center">
+            <Search
+              class="text-ink-muted pointer-events-none absolute left-4 h-5 w-5"
+              aria-hidden="true"
+            />
+            <input
+              id="archive-search-input"
+              name="q"
+              type="search"
+              placeholder="Search titles, topics, or tags (e.g., typescript, security, astro)..."
+              autocomplete="off"
+              class="border-border-strong bg-surface text-ink focus:border-accent placeholder:text-ink-muted h-[52px] w-full rounded-xs border pr-12 pl-12 text-base"
+            />
+            <button
+              type="button"
+              id="search-clear-btn"
+              hidden
+              aria-label="Clear search query"
+              class="text-ink-secondary hover:text-ink absolute right-2 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xs"
+            >
+              <X class="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </form>
+
+        <div class="border-hairline mb-6 flex flex-wrap items-center justify-between gap-4 border-b pb-5">
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+            <button
+              type="button"
+              data-category-filter="all"
+              aria-pressed="true"
+              class="border-ink bg-ink text-canvas cursor-pointer rounded-xs border px-3 py-1.5 text-[0.8125rem] font-medium transition-colors"
+            >
+              All Topics
+            </button>
+            {
+              categories.map((cat) => (
+                <button
+                  type="button"
+                  data-category-filter={cat.id}
+                  aria-pressed="false"
+                  class="border-border-strong bg-surface text-ink-secondary hover:border-accent hover:text-ink cursor-pointer rounded-xs border px-3 py-1.5 text-[0.8125rem] font-medium transition-colors"
+                >
+                  {cat.data.name}
+                </button>
+              ))
+            }
+          </div>
+
+          <div class="flex items-center gap-2 text-[0.8125rem]">
+            <label for="search-sort-select" class="text-ink-secondary font-medium">Sort:</label>
+            <select
+              id="search-sort-select"
+              class="border-border-strong bg-surface text-ink rounded-xs border px-2.5 py-1.5 text-[0.8125rem] font-medium"
+            >
+              <option value="relevance">Relevance</option>
+              <option value="newest">Newest first</option>
+            </select>
+          </div>
+        </div>
+
+        <p
+          id="search-status"
+          role="status"
+          aria-live="polite"
+          class="text-ink-secondary mb-5 text-sm font-medium"
+        >
+          Loading article index...
+        </p>
+
+        <div id="search-error" hidden class="border-[#BE123C] bg-[#FFF1F2] mb-6 rounded-xs border-l-[3px] px-4 py-3 text-sm text-[#9F1239]">
+          Unable to load the search index right now. Please refresh the page or browse topics from the navigation menu.
+        </div>
+
+        <ul id="search-results" class="m-0 list-none divide-y divide-hairline p-0"></ul>
+
+        <div
+          id="search-empty"
+          hidden
+          class="border-border-strong bg-surface mt-4 rounded-xs border px-6 py-10 text-center"
+        >
+          <h2 class="font-serif-display text-ink m-0 mb-2 text-2xl">No matching articles found</h2>
+          <p class="text-ink-secondary mx-auto mb-5 max-w-[46ch] text-[0.9375rem]">
+            Try a broader keyword, clear your category filter, or explore one of our core topics directly.
+          </p>
+          <div class="flex flex-wrap justify-center gap-2">
+            {
+              categories.map((cat) => (
+                <a
+                  href={`/category/${cat.id}/`}
+                  class="border-border-strong bg-canvas text-ink hover:border-accent hover:text-accent rounded-xs border px-3 py-1.5 text-[0.8125rem] font-medium transition-colors"
+                >
+                  {cat.data.name}
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  interface SearchRecord {
+    title: string;
+    description: string;
+    url: string;
+    category: string;
+    categorySlug: string;
+    tags: string[];
+    tagSlugs: string[];
+    author: string;
+    publishedAt: string;
+    formattedDate: string;
+    readingTime: number;
+  }
+
+  const input = document.getElementById('archive-search-input') as HTMLInputElement | null;
+  const clearBtn = document.getElementById('search-clear-btn') as HTMLButtonElement | null;
+  const form = document.getElementById('search-form') as HTMLFormElement | null;
+  const sortSelect = document.getElementById('search-sort-select') as HTMLSelectElement | null;
+  const statusEl = document.getElementById('search-status');
+  const errorEl = document.getElementById('search-error');
+  const resultsEl = document.getElementById('search-results');
+  const emptyEl = document.getElementById('search-empty');
+  const filterButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-category-filter]')
+  );
+
+  let records: SearchRecord[] = [];
+  let activeCategory = 'all';
+
+  const params = new URLSearchParams(window.location.search);
+  const initialQuery = params.get('q') ?? '';
+  if (input && initialQuery) {
+    input.value = initialQuery;
+  }
+
+  const updateClearButton = () => {
+    if (clearBtn && input) {
+      clearBtn.hidden = input.value.trim().length === 0;
+    }
+  };
+
+  const scoreRecord = (record: SearchRecord, terms: string[]): number => {
+    if (terms.length === 0) return 1;
+
+    const title = record.title.toLowerCase();
+    const desc = record.description.toLowerCase();
+    const cat = record.category.toLowerCase();
+    const tags = record.tags.join(' ').toLowerCase();
+
+    let total = 0;
+    for (const term of terms) {
+      let termScore = 0;
+      if (title.includes(term)) termScore += 6;
+      if (tags.includes(term)) termScore += 4;
+      if (cat.includes(term)) termScore += 3;
+      if (desc.includes(term)) termScore += 2;
+      if (termScore === 0) return 0;
+      total += termScore;
+    }
+    return total;
+  };
+
+  const renderResults = () => {
+    if (!resultsEl || !statusEl || !emptyEl || !input || !sortSelect) return;
+
+    updateClearButton();
+    const rawQuery = input.value.trim();
+    const terms = rawQuery.toLowerCase().split(/\s+/).filter(Boolean);
+    const sortMode = sortSelect.value;
+
+    const url = new URL(window.location.href);
+    if (rawQuery) {
+      url.searchParams.set('q', rawQuery);
+    } else {
+      url.searchParams.delete('q');
+    }
+    window.history.replaceState({}, '', url);
+
+    const matched = records
+      .filter((record) => activeCategory === 'all' || record.categorySlug === activeCategory)
+      .map((record) => ({ record, score: scoreRecord(record, terms) }))
+      .filter((item) => item.score > 0);
+
+    matched.sort((a, b) => {
+      if (sortMode === 'relevance' && terms.length > 0 && b.score !== a.score) {
+        return b.score - a.score;
+      }
+      return (
+        new Date(b.record.publishedAt).getTime() - new Date(a.record.publishedAt).getTime()
+      );
+    });
+
+    resultsEl.replaceChildren();
+
+    if (matched.length === 0) {
+      statusEl.textContent = rawQuery
+        ? `0 results for "${rawQuery}"`
+        : '0 articles in selected category';
+      emptyEl.hidden = false;
+      return;
+    }
+
+    emptyEl.hidden = true;
+    statusEl.textContent = rawQuery
+      ? `Showing ${matched.length} ${matched.length === 1 ? 'result' : 'results'} for "${rawQuery}"`
+      : `Showing all ${matched.length} published ${matched.length === 1 ? 'article' : 'articles'}`;
+
+    const fragment = document.createDocumentFragment();
+
+    for (const { record } of matched) {
+      const li = document.createElement('li');
+      li.className = 'py-6 first:pt-2';
+
+      const article = document.createElement('article');
+      article.className = 'group';
+
+      const categorySpan = document.createElement('a');
+      categorySpan.href = `/category/${record.categorySlug}/`;
+      categorySpan.className = 'eyebrow text-accent hover:text-accent-hover transition-colors';
+      categorySpan.textContent = record.category;
+
+      const heading = document.createElement('h2');
+      heading.className =
+        'font-serif-display text-ink group-hover:text-accent mt-1.5 mb-2 text-[1.45rem] leading-[1.22] transition-colors';
+
+      const link = document.createElement('a');
+      link.href = record.url;
+      link.textContent = record.title;
+      heading.appendChild(link);
+
+      const desc = document.createElement('p');
+      desc.className = 'text-ink-secondary m-0 mb-3 text-[0.9375rem] leading-relaxed';
+      desc.textContent = record.description;
+
+      const meta = document.createElement('div');
+      meta.className =
+        'text-ink-secondary flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.8125rem] font-medium';
+      meta.textContent = `${record.author} · ${record.formattedDate} · ${record.readingTime} min read`;
+
+      article.append(categorySpan, heading, desc, meta);
+
+      if (record.tags.length > 0) {
+        const tagLine = document.createElement('div');
+        tagLine.className = 'mt-3 flex flex-wrap gap-1.5';
+        record.tags.forEach((tag, idx) => {
+          const tagLink = document.createElement('a');
+          tagLink.href = `/tag/${record.tagSlugs[idx]}/`;
+          tagLink.className =
+            'border-hairline bg-subtle text-ink-secondary hover:border-accent hover:text-accent rounded-xs border px-2 py-0.5 text-xs';
+          tagLink.textContent = `#${tag}`;
+          tagLine.appendChild(tagLink);
+        });
+        article.appendChild(tagLine);
+      }
+
+      li.appendChild(article);
+      fragment.appendChild(li);
+    }
+
+    resultsEl.appendChild(fragment);
+  };
+
+  const setActiveFilter = (slug: string) => {
+    activeCategory = slug;
+    filterButtons.forEach((btn) => {
+      const isSelected = btn.dataset.categoryFilter === slug;
+      btn.setAttribute('aria-pressed', String(isSelected));
+      btn.className = isSelected
+        ? 'border-ink bg-ink text-canvas cursor-pointer rounded-xs border px-3 py-1.5 text-[0.8125rem] font-medium transition-colors'
+        : 'border-border-strong bg-surface text-ink-secondary hover:border-accent hover:text-ink cursor-pointer rounded-xs border px-3 py-1.5 text-[0.8125rem] font-medium transition-colors';
+    });
+    renderResults();
+  };
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setActiveFilter(btn.dataset.categoryFilter ?? 'all');
+    });
+  });
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    renderResults();
+  });
+
+  input?.addEventListener('input', renderResults);
+  sortSelect?.addEventListener('change', renderResults);
+
+  clearBtn?.addEventListener('click', () => {
+    if (input) {
+      input.value = '';
+      input.focus();
+      renderResults();
+    }
+  });
+
+  fetch('/search-index.json')
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json() as Promise<SearchRecord[]>;
+    })
+    .then((data) => {
+      records = data;
+      renderResults();
+    })
+    .catch(() => {
+      if (statusEl) statusEl.textContent = '';
+      if (errorEl) errorEl.hidden = false;
+    });
+</script>

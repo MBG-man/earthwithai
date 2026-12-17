@@ -1,0 +1,28 @@
+---
+title: "Implementing Client-Side Static Search Without a Backend"
+description: "Sample guide walking through build-time JSON index generation and accessible client-side filtering for static publications."
+category: "tutorials-and-guides"
+tags:
+  - "astro"
+  - "search"
+  - "typescript"
+author: "editorial-desk"
+publishedAt: 2026-12-11
+featured: false
+draft: false
+coverImage: "../../../assets/images/articles/2026/tutorials-playbook.png"
+coverImageAlt: "Abstract wave pattern representing indexed content discovery"
+isSample: true
+---
+
+*Note: This is a sample guide created to test multi-item rendering in the Tutorials and Guides section and client-side search indexing.*
+
+A static publication does not require a hosted search SaaS or runtime database to offer fast article lookup. Generating a compact JSON index at build time gives visitors instant matching across titles, descriptions, categories, and tags.
+
+## Designing the Build-Time Endpoint
+
+Expose a static `.ts` endpoint such as `src/pages/search-index.json.ts` that queries published entries from Content Collections and serializes only the fields needed for search matching.
+
+## Accessibility Considerations
+
+Ensure the search input uses an explicit `<label>`, announces result counts in an `aria-live="polite"` region, and handles network loading and zero-result states clearly.

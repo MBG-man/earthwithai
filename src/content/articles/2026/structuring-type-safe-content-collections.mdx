@@ -1,0 +1,46 @@
+---
+title: "Structuring Type-Safe Content Collections in Astro"
+description: "Sample tutorial demonstrating how to define Zod schemas, cross-collection references, and deterministic reading time helpers in Astro."
+category: "tutorials-and-guides"
+tags:
+  - "astro"
+  - "typescript"
+  - "zod"
+author: "systems-desk"
+publishedAt: 2026-12-12
+featured: false
+draft: false
+coverImage: "../../../assets/images/articles/2026/tutorials-playbook.png"
+coverImageAlt: "Wave path diagram symbolizing structured data pipelines in static publishing"
+isSample: true
+---
+
+*Note: This is a sample tutorial article used to verify the Tutorials and Guides section, code blocks, and reading-time calculation.*
+
+Astro's Content Layer API allows editorial teams to validate Markdown and MDX frontmatter at build time using Zod schemas. Catching missing fields or invalid dates before deployment keeps templates clean and predictable.
+
+## Defining Collection Schemas
+
+Place your collection definitions inside `src/content.config.ts` using `glob` loaders for local Markdown, MDX, and JSON files.
+
+```typescript
+import { defineCollection, reference } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+export const articles = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/articles' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      description: z.string(),
+      category: reference('categories'),
+      publishedAt: z.coerce.date(),
+      coverImage: image().optional(),
+    }),
+});
+```
+
+## Computing Reading Time Deterministically
+
+By calculating reading time from raw article body text whenever `readingTime` is omitted in frontmatter, authors do not need to update word-count metadata manually after edits.
