@@ -14,6 +14,23 @@ import { SITE_CONFIG } from '../../config/site';
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="generator" content={Astro.generator} />
+<script is:inline>
+  (() => {
+    const storageKey = 'earthwithai-theme';
+    let savedTheme = null;
+
+    try {
+      savedTheme = localStorage.getItem(storageKey);
+    } catch {
+      // Fall back to the operating system preference when storage is unavailable.
+    }
+
+    const prefersNight = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const theme =
+      savedTheme === 'night' || savedTheme === 'day' ? savedTheme : prefersNight ? 'night' : 'day';
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="manifest" href="/site.webmanifest" />
 <link

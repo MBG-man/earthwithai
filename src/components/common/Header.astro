@@ -4,6 +4,7 @@ import { PRIMARY_CATEGORY_NAV } from '../../config/navigation';
 import { SITE_CONFIG } from '../../config/site';
 import BrandMark from './BrandMark.astro';
 import MobileMenu from './MobileMenu.astro';
+import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
   showTopicRail?: boolean;
@@ -25,8 +26,12 @@ const todayFormatted = new Intl.DateTimeFormat('en-US', {
     <span>{SITE_CONFIG.tagline}</span>
     <div class="flex items-center gap-5">
       <span>{todayFormatted}</span>
-      <a href="/#newsletter" class="hover:text-accent transition-colors">Newsletter</a>
-      <a href="/rss.xml" class="hover:text-accent transition-colors">RSS Feed</a>
+      <a href="/#newsletter" class="hover:text-accent transition-colors">
+        Newsletter
+      </a>
+      <a href="/rss.xml" class="hover:text-accent transition-colors">
+        RSS Feed
+      </a>
     </div>
   </div>
 </div>
@@ -37,28 +42,28 @@ const todayFormatted = new Intl.DateTimeFormat('en-US', {
     <BrandMark />
 
     <nav class="hidden items-center gap-6 lg:flex" aria-label="Primary categories">
-      {
-        PRIMARY_CATEGORY_NAV.map((item) => {
-          const isActive = currentPath.startsWith(item.href);
-          return (
-            <a
-              href={item.href}
-              aria-current={isActive ? 'page' : undefined}
-              class:list={[
-                'border-b-2 py-1.5 text-sm font-medium whitespace-nowrap transition-colors',
-                isActive
-                  ? 'border-accent text-ink'
-                  : 'text-ink-secondary hover:text-ink border-transparent',
-              ]}
-            >
-              {item.shortLabel ?? item.label}
-            </a>
-          );
-        })
-      }
+      {PRIMARY_CATEGORY_NAV.map((item) => {
+        const isActive = currentPath.startsWith(item.href);
+        return (
+          <a
+            href={item.href}
+            aria-current={isActive ? 'page' : undefined}
+            class:list={[
+              'border-b-2 py-1.5 text-sm font-medium whitespace-nowrap transition-colors',
+              isActive
+                ? 'border-accent text-ink'
+                : 'text-ink-secondary hover:text-ink border-transparent',
+            ]}
+          >
+            {item.shortLabel ?? item.label}
+          </a>
+        );
+      })}
     </nav>
 
     <div class="flex items-center gap-1.5 sm:gap-2">
+      <ThemeToggle />
+
       <a
         href="/about/"
         aria-current={currentPath === '/about/' ? 'page' : undefined}
@@ -100,38 +105,38 @@ const todayFormatted = new Intl.DateTimeFormat('en-US', {
     </div>
   </div>
 
-  {
-    showTopicRail && (
-      <nav
-        class="border-hairline no-scrollbar bg-canvas flex items-center gap-4 overflow-x-auto border-t px-5 py-2.5 md:px-8 lg:hidden"
-        aria-label="Quick topic filters"
+  {showTopicRail && (
+    <nav
+      class="border-hairline no-scrollbar bg-canvas flex items-center gap-4 overflow-x-auto border-t px-5 py-2.5 md:px-8 lg:hidden"
+      aria-label="Quick topic filters"
+    >
+      <a
+        href="/"
+        class:list={[
+          'border-b-2 py-0.5 text-[0.8125rem] font-medium whitespace-nowrap',
+          currentPath === '/'
+            ? 'border-accent text-accent'
+            : 'text-ink-secondary border-transparent',
+        ]}
       >
-        <a
-          href="/"
-          class:list={[
-            'border-b-2 py-0.5 text-[0.8125rem] font-medium whitespace-nowrap',
-            currentPath === '/' ? 'border-accent text-accent' : 'text-ink-secondary border-transparent',
-          ]}
-        >
-          All
-        </a>
-        {PRIMARY_CATEGORY_NAV.map((item) => {
-          const isActive = currentPath.startsWith(item.href);
-          return (
-            <a
-              href={item.href}
-              class:list={[
-                'border-b-2 py-0.5 text-[0.8125rem] font-medium whitespace-nowrap',
-                isActive ? 'border-accent text-accent' : 'text-ink-secondary border-transparent',
-              ]}
-            >
-              {item.shortLabel ?? item.label}
-            </a>
-          );
-        })}
-      </nav>
-    )
-  }
+        All
+      </a>
+      {PRIMARY_CATEGORY_NAV.map((item) => {
+        const isActive = currentPath.startsWith(item.href);
+        return (
+          <a
+            href={item.href}
+            class:list={[
+              'border-b-2 py-0.5 text-[0.8125rem] font-medium whitespace-nowrap',
+              isActive ? 'border-accent text-accent' : 'text-ink-secondary border-transparent',
+            ]}
+          >
+            {item.shortLabel ?? item.label}
+          </a>
+        );
+      })}
+    </nav>
+  )}
 </header>
 
 <MobileMenu currentPath={currentPath} />

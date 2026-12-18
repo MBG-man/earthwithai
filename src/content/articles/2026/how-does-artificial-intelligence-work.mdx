@@ -1,0 +1,264 @@
+---
+title: "How Does Artificial Intelligence Work? A Beginner's Guide"
+description: "AI explained without the jargon: how machine learning, neural networks and large language models learn from data, and where they still go wrong."
+category: "artificial-intelligence"
+tags:
+  - "machine-learning"
+  - "neural-networks"
+  - "large-language-models"
+  - "ai-for-beginners"
+author: "editorial-desk"
+publishedAt: 2026-12-17
+featured: false
+draft: false
+coverImage: "../../../assets/images/articles/2026/tutorials-playbook.png"
+coverImageAlt: "Illustration of text fragments entering a layered neural network on the left and a single predicted word emerging on the right"
+seoTitle: "How Does Artificial Intelligence Work? A Plain-English Guide"
+---
+import KeyTakeaways from '../../../components/mdx/KeyTakeaways.astro';
+import Callout from '../../../components/mdx/Callout.astro';
+
+<KeyTakeaways>
+  <ul>
+    <li>Most modern AI is not programmed with rules. It is trained: a model with millions or billions of adjustable numbers is nudged, over and over, until its predictions become good.</li>
+    <li>Machine learning is a subset of AI, neural networks are one kind of machine learning, and large language models are neural networks trained on text.</li>
+    <li>A chatbot is built in stages: it first learns to predict the next piece of text, then is refined with human feedback so it behaves like an assistant.</li>
+    <li>AI can sound confident and be wrong. Understanding why helps you decide when to trust it and when to check.</li>
+  </ul>
+</KeyTakeaways>
+
+Artificial intelligence works by finding patterns in large amounts of data and using those patterns to make predictions. Instead of a programmer writing every rule by hand, engineers build a flexible mathematical model, show it a huge number of examples, and let a training process adjust the model until it gets good at the task: recognising a face, translating a sentence, or predicting the next word in a conversation.
+
+That one idea explains most of what you see in everyday AI, from the spam filter in your inbox to chatbots that write essays. This guide walks through it step by step, starting with what "AI" actually means, then training, neural networks and large language models, and finally the places where these systems fail. You do not need a maths or programming background, though there is one short code example for readers who like to see the machinery.
+
+## What people actually mean by "AI"
+
+"Artificial intelligence" is an umbrella term, and it gets used loosely. A useful, widely cited definition comes from the US National Institute of Standards and Technology (NIST) in its [AI Risk Management Framework](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf), which describes an AI system as an engineered, machine-based system that can, for a given set of objectives, generate outputs such as predictions, recommendations or decisions that influence real or virtual environments. Notice what that definition leaves out: it says nothing about consciousness, feelings or human-like thinking.
+
+The term itself is older than most people expect. It appears in a [1955 proposal](https://www-formal.stanford.edu/jmc/history/dartmouth/dartmouth.html) by John McCarthy, Marvin Minsky, Nathaniel Rochester and Claude Shannon for a summer research project at Dartmouth College in 1956, and that workshop is widely considered the founding event of the field.
+
+Inside the umbrella, four terms are often used as if they meant the same thing. They do not. Each one sits inside the previous one.
+
+| Term | What it means | Everyday example |
+| --- | --- | --- |
+| Artificial intelligence | Any engineered system that produces predictions, recommendations or decisions toward a goal | A route planner that picks the fastest road |
+| Machine learning | AI that learns its behaviour from data instead of hand-written rules | A spam filter trained on millions of labelled emails |
+| Neural network | A type of machine-learning model built from layers of simple connected calculations | A photo app that recognises pets |
+| Large language model (LLM) | A very large neural network trained on text to predict what comes next | A chatbot that drafts and summarises text |
+
+<Callout type="note" title="Why the nesting matters">
+  When someone says "AI does X", ask which layer they mean. A chess engine, a recommendation system and a chatbot are all AI, but they work in very different ways. This article focuses on machine learning, because that is what powers nearly all of the AI you meet today.
+</Callout>
+
+## Rules versus learning: the idea that changed everything
+
+Imagine you want software that detects spam. The traditional approach is to write rules: if the subject contains "FREE MONEY", mark it as spam; if the sender is in the contact list, do not. This works for a while. Then spammers change their wording, and you spend your life adding rules.
+
+The machine-learning approach flips the process. You collect a large set of emails that humans have already labelled "spam" or "not spam", and you give them to a learning algorithm. The algorithm works out for itself which patterns separate the two groups, including patterns you would never have thought to write down: odd combinations of words, unusual sending times, suspicious link structures. When spammers adapt, you retrain the model on fresh examples instead of rewriting the rules.
+
+The trade-off is worth stating plainly. Rules are predictable and easy to inspect, but brittle. Learned models are flexible and handle messy real-world data, but they are harder to explain and can fail in unexpected ways. Most of the interesting debates about AI come from that trade-off.
+
+## How a machine learns: the training loop
+
+Every machine-learning system, from a tiny spam filter to a giant chatbot, is trained with some version of the same loop. It has four steps.
+
+1. **Predict.** The model takes an example and produces an output using its current settings.
+2. **Measure the error.** A "loss function" scores how far the prediction is from the right answer. Bigger mistake, bigger number.
+3. **Work out which way to adjust.** Using calculus, the training process figures out how each internal setting contributed to the error and which direction would reduce it.
+4. **Nudge the settings and repeat.** Each setting moves a small step in the helpful direction. Then the loop starts again with the next example.
+
+Those internal settings are called **parameters** (or weights). Learning simply means finding good values for them. A model starts with essentially arbitrary values and ends, after millions of tiny corrections, with values that produce useful predictions. The adjustment method in steps 3 and 4 is called gradient descent, and you can picture it as walking downhill in fog: you cannot see the valley, but you can feel which way the ground slopes under your feet, so you keep stepping downhill.
+
+### A learning loop you can run yourself
+
+Here is the whole idea in about twenty lines of Python. The model is as simple as possible: it has two parameters, `w` and `b`, and predicts a home's price as `w * size + b`. It starts knowing nothing and learns the relationship from four examples. (The data is invented, with sizes in hundreds of square metres and prices in hundreds of thousands.)
+
+```python
+# Learn "price = w * size + b" from examples using gradient descent.
+sizes  = [0.5, 0.7, 0.9, 1.1]
+prices = [1.5, 2.0, 2.5, 3.0]
+
+w, b = 0.0, 0.0           # start knowing nothing
+learning_rate = 0.1
+
+for step in range(5001):
+    # 1. Predict with the current guess
+    predictions = [w * x + b for x in sizes]
+
+    # 2. Measure how wrong we are (mean squared error)
+    errors = [p - y for p, y in zip(predictions, prices)]
+    loss = sum(e * e for e in errors) / len(errors)
+
+    # 3. Work out which direction reduces the error (the gradient)
+    grad_w = 2 * sum(e * x for e, x in zip(errors, sizes)) / len(errors)
+    grad_b = 2 * sum(errors) / len(errors)
+
+    # 4. Nudge each parameter a small step in that direction
+    w -= learning_rate * grad_w
+    b -= learning_rate * grad_b
+
+    if step % 1000 == 0:
+        print(f"step {step:4d}  loss={loss:.6f}  w={w:.3f}  b={b:.3f}")
+
+print(f"\nPrediction for a 100 m2 home: {w * 1.0 + b:.3f}")
+```
+
+When we ran this code, the loss started at about 5.4 and fell to almost zero, with `w` settling at 2.5 and `b` at 0.25. Nobody told the program that rule. It discovered it by repeatedly measuring its error and adjusting. A modern language model does the same thing, except with billions of parameters instead of two and text instead of house prices.
+
+<Callout type="tip" title="Learning is not memorising">
+  The real goal is not to score well on the training examples but to do well on new ones the model has never seen. This is called generalisation. A model that merely memorises its training data is said to be overfitted, and it performs badly in the real world. Much of practical machine learning is about avoiding that.
+</Callout>
+
+## Neural networks: many simple calculations, layered
+
+A neural network is a way of building a model with many parameters. It is loosely inspired by the brain, but the resemblance is thin, and it is best understood as maths rather than biology.
+
+The basic unit is an artificial "neuron", which does something very modest. It takes some numbers as input, multiplies each by a weight, adds them up, and passes the total through a simple function that decides how strongly to "fire". One popular choice, the rectified linear unit, just outputs zero for negative totals and passes positive totals through unchanged.
+
+One neuron can only do something simple. The power comes from stacking thousands or millions of them into **layers**. The first layer looks at raw input, such as the pixels of an image. The next layer combines those signals into slightly more abstract features, such as edges. Later layers combine those into shapes, then into things like eyes or wheels. A network with many such layers is called a **deep** neural network, which is where the phrase "deep learning" comes from.
+
+The training loop from the previous section still applies, but now the parameters are the weights on all those connections. The hard part was working out how each weight in a deep network contributed to a final error. In 1986, David Rumelhart, Geoffrey Hinton and Ronald Williams described [back-propagation](https://doi.org/10.1038/323533a0), a procedure that repeatedly adjusts the connection weights to reduce the gap between the network's actual output and the desired output, passing error information backward through the layers. It remains the foundation of how neural networks are trained.
+
+### Why it took until the 2010s to take off
+
+If the maths existed in 1986, why did neural networks not take over then? Geoffrey Hinton and his co-authors later explained that deep networks needed far more labelled data and vastly more computing power than were available at the time.
+
+Those conditions arrived by 2012. That year, a network called AlexNet, built by Alex Krizhevsky, Ilya Sutskever and Hinton (see their [paper](https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) and [later retrospective](https://cacm.acm.org/?p=88515)), won the ImageNet image-recognition competition with a top-5 error rate of 15.3 percent, against 26.2 percent for the runner-up. It had about 60 million parameters and was trained for five to six days on two consumer graphics cards (GPUs), whose parallel processing suits the repetitive arithmetic of neural networks. The result convinced much of the research community that deep learning worked, and it set off the boom that followed.
+
+| Year | Milestone | Why it matters |
+| --- | --- | --- |
+| 1955-56 | Dartmouth proposal and workshop | The field gets its name and a research agenda |
+| 1986 | Back-propagation paper in *Nature* | A practical way to train multi-layer networks |
+| 2012 | AlexNet wins ImageNet | Deep learning proves itself with big data and GPUs |
+| 2017 | The Transformer architecture | The design behind today's language models |
+| 2020 | GPT-3, with 175 billion parameters | Scale produces surprisingly flexible text models |
+| 2022 | InstructGPT | Human feedback turns raw text predictors into assistants |
+
+## Three ways machines learn
+
+Not all learning looks the same. Three broad styles cover most of what you will read about.
+
+| Style | How it learns | Typical use |
+| --- | --- | --- |
+| Supervised learning | From examples paired with correct answers, such as emails labelled spam or not spam | Image classification, fraud detection, translation |
+| Unsupervised and self-supervised learning | From raw data with no human labels, by finding structure or by hiding part of the data and predicting it | Grouping similar customers, and pre-training language models |
+| Reinforcement learning | By trying actions and receiving rewards or penalties | Game-playing systems, robotics, and refining chatbot behaviour |
+
+Chatbots use all three styles at different stages, as the next section shows.
+
+## How large language models work
+
+A large language model (LLM) is a neural network trained on enormous amounts of text. The surprising thing is how simple its core task is: **given some text, predict what comes next.**
+
+### Step one: break text into tokens
+
+Models do not read letters or whole sentences the way you do. Text is first split into **tokens**, which are chunks of text that are often whole words but can also be word fragments or punctuation. Each token is converted into a list of numbers, and from then on the model only ever works with numbers.
+
+### Step two: predict the next token
+
+Given a sequence of tokens, the model outputs a probability for every token in its vocabulary. Given "The capital of France is", a well-trained model will assign most of the probability to " Paris", a little to other words, and almost none to " banana". The system then picks a token, adds it to the text, and repeats the process to produce the next one. A whole paragraph is just this loop run many times. Most chat systems add a controlled amount of randomness when choosing, which is why asking the same question twice can produce different wording.
+
+To predict well across all of human writing, the model has to pick up grammar, facts, writing styles, common reasoning patterns and programming conventions along the way. Nobody programs those in; they emerge because they help to predict the next token.
+
+### Step three: attention, the Transformer's key idea
+
+Before 2017, the leading language models processed text one word at a time, which was slow to train and struggled with long-distance connections. That year, a Google team published ["Attention Is All You Need"](https://arxiv.org/abs/1706.03762), introducing the **Transformer**, an architecture built around a mechanism called attention. It dropped the one-word-at-a-time design entirely and, because it could be run in parallel, trained much faster. In the paper's English-to-French translation test, it reached a state-of-the-art score after 3.5 days of training on eight GPUs.
+
+Attention lets each token look at every other token in the text and decide how much each one matters for understanding it. Consider this sentence:
+
+> The trophy didn't fit in the suitcase because it was too big.
+
+What does "it" refer to? You know it is the trophy, because trophies, not suitcases, are what is "too big" to fit. A language model has to resolve the same ambiguity, and attention gives it a mechanism for weighing the other words in the sentence when it does. Change "big" to "small" and the answer flips to the suitcase, so the model needs to be sensitive to exactly that kind of context.
+
+<Callout type="note" title="A caution about explanations like this one">
+  The description above is a simplified picture of what attention is designed to do. How a trained model actually arrives at a particular answer, with billions of parameters involved, is an active research area called interpretability, and it is not fully understood.
+</Callout>
+
+### Step four: scale
+
+Transformers scale well, so researchers made them very large. OpenAI's 2020 paper on [GPT-3](https://arxiv.org/abs/2005.14165) described a model with 175 billion parameters, ten times larger than any previous non-sparse language model at that time. The paper's key finding was that at this scale a model could pick up a new task from just a few examples placed in the prompt, with no additional training. This is called in-context learning.
+
+### Step five: turn a text predictor into an assistant
+
+A model trained only to continue web text is not a helpful assistant. Its objective, predicting the next token on a webpage, is different from the objective "follow the user's instructions helpfully and safely", as OpenAI's researchers put it in their [InstructGPT paper](https://arxiv.org/abs/2203.02155). Such a model may ramble, ignore the request, or produce toxic or invented content.
+
+The InstructGPT team fixed this with three further stages:
+
+1. **Supervised fine-tuning.** Human labelers wrote example responses to prompts, and the model was trained to imitate them.
+2. **Reward model.** Labelers ranked several model responses from best to worst, and a separate model was trained to predict those human preferences.
+3. **Reinforcement learning.** The language model was further trained to produce responses that the reward model scores highly. This is called reinforcement learning from human feedback, or RLHF.
+
+The result was striking. On the team's evaluation prompts, human raters preferred the outputs of a 1.3-billion-parameter InstructGPT model to those of the 175-billion-parameter GPT-3, even though it had about 100 times fewer parameters. Bigger is not automatically better; how a model is trained matters just as much.
+
+Many of today's assistants follow the same broad recipe of large-scale pre-training followed by instruction tuning and human feedback, though companies differ in the details and do not always publish them. Some newer systems also give the model extra time to work through a problem step by step before answering, and many connect it to tools such as web search or code execution. Because the product landscape changes quickly, the principles in this article are more durable than any specific model name.
+
+## Why AI gets things wrong
+
+Understanding how these systems work makes their failures much less mysterious.
+
+### Hallucinations
+
+A hallucination is a plausible-sounding statement that is false. The InstructGPT authors noted that even their improved models could still make up facts, and a 2025 research paper, ["Why Language Models Hallucinate"](https://arxiv.org/abs/2509.04664), by Adam Tauman Kalai and colleagues at OpenAI and Georgia Tech explains why this happens. OpenAI also published a [plain-language summary](https://openai.com/index/why-language-models-hallucinate/).
+
+The core problem is that during pre-training, a model sees only examples of fluent language, with no label saying which statements are true. Patterns such as spelling and bracket matching are consistent, so errors in them shrink as models grow. But some facts are essentially arbitrary and appear rarely in the data, such as one particular person's birthday. There is no pattern to learn, so a model's best move is to produce something plausible. In the paper's example, a model asked for the author's birthday gave three different wrong dates on three attempts.
+
+The authors also argue that the way models are tested makes things worse. Most benchmarks score only accuracy, so a model that guesses outscores one that says "I don't know". It is the same incentive a student faces on a multiple-choice exam: a blank answer scores zero, while a lucky guess might score a point. In one comparison OpenAI published, an older model answered slightly more questions correctly (24 percent versus 22 percent) but gave wrong answers 75 percent of the time, while a newer model declined to answer on 52 percent of questions and was wrong 26 percent of the time. (This is OpenAI's own evaluation of its own models, so treat it as an illustration rather than an independent ranking.)
+
+### Bias and gaps in the data
+
+A model learns from whatever it is trained on. If the data under-represents some groups, languages or viewpoints, or contains stereotypes, the model can reproduce those patterns. The InstructGPT authors list biased and toxic text among the behaviours that raw language models can produce.
+
+### Brittleness outside the training data
+
+Models are most reliable on inputs that resemble their training data. Unusual situations, such as a rare medical presentation or a new kind of cyberattack, are where predictions become less dependable and where errors can be expressed with just as much confidence as correct answers.
+
+### Do these systems "understand"?
+
+Researchers disagree. One view is that predicting text well requires building genuinely useful internal models of the world; another is that these systems are sophisticated pattern matchers that lack understanding in any human sense. This is an open debate, and anyone claiming certainty either way is going beyond the evidence. For practical purposes, the safe stance is to judge a system by how reliably it performs on your task, not by how human it sounds.
+
+## Common misconceptions
+
+| Myth | Reality |
+| --- | --- |
+| "AI looks up answers on the internet." | A language model generates text from patterns stored in its parameters. Some products add web search or document retrieval as a separate tool, but that is an addition, not how the model itself works. |
+| "AI thinks like a human." | It is a mathematical system optimised for a training objective. It may produce human-like output without working like a human mind. |
+| "It's just autocomplete." | Next-token prediction is the core training task, but the capabilities that emerge, and the later stages like human-feedback training, make that description an oversimplification. |
+| "Bigger models are always better." | Scale helps, but the InstructGPT result shows training quality can outweigh raw size. |
+| "If it sounds confident, it's right." | Fluency and accuracy are separate things. Confident errors are the defining feature of hallucination. |
+
+## Using AI sensibly as a beginner
+
+Knowing the mechanics suggests a few habits that make AI tools more useful and less risky.
+
+- **Give context.** A model predicts based on the text it can see, so a specific prompt with relevant background produces better output than a vague one.
+- **Verify anything that matters.** Check names, numbers, quotations, legal or medical claims and citations against a trustworthy source before relying on them.
+- **Treat output as a draft.** It is a fast first pass for you to review, not a finished authority.
+- **Be careful with private information.** Read the provider's privacy policy before you paste anything sensitive.
+
+<Callout type="security" title="Do not paste secrets into chatbots">
+  Passwords, API keys, private customer data and confidential company documents should not be pasted into an AI tool unless your organisation has approved that tool and you understand how it stores and uses your input.
+</Callout>
+
+## Summary
+
+Modern AI is less like a programmed machine and more like a trained apprentice. Engineers build a model with a huge number of adjustable parameters, show it enormous amounts of data, and use a loop of predict, measure and adjust until the model performs well. Neural networks made that approach powerful, the Transformer made it scalable, and human-feedback training made language models usable as assistants.
+
+Those same mechanics explain the weaknesses. A system trained to produce plausible text will sometimes produce plausible falsehoods, and a system trained on human data inherits human gaps. The practical next step is to try an AI tool on a task you already understand well, so you can judge its output yourself. To go deeper, Google's free [Machine Learning Crash Course](https://developers.google.com/machine-learning/crash-course) covers the concepts in this article, including neural networks and large language models, with interactive exercises.
+
+## Frequently Asked Questions
+
+### Does an AI chatbot learn from my conversation?
+
+Within a single conversation, the model's parameters do not change. It simply reads the earlier text of the chat as part of its input. Whether a company later uses conversations to help train future models depends on its privacy policy and your account settings, so check those before sharing anything sensitive.
+
+### Why do I get a different answer each time I ask the same question?
+
+Language models produce a probability for each possible next token, and most chat systems pick among likely options with some randomness rather than always taking the single top choice. That keeps the writing varied, but it also means answers can differ between attempts, as in the birthday example in the hallucination research above.
+
+### How much computing power does it take to train an AI model?
+
+It depends enormously on the model. AlexNet, a landmark in 2012, was trained for five to six days on two graphics cards. The original Transformer's best translation model trained for 3.5 days on eight GPUs. GPT-3 had 175 billion parameters, and the largest systems today are bigger still, but leading developers do not always publish training costs, so reliable figures for the newest models are hard to find.
+
+### Do I need advanced maths or coding to learn how AI works?
+
+Not to understand the ideas, which is what this article covers. To build models yourself, some algebra, statistics and basic Python help. Google's Machine Learning Crash Course states that it does not require prior machine-learning knowledge, though it recommends those prerequisites.

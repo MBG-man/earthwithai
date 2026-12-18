@@ -19,6 +19,25 @@
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+html[data-theme='night'] {
+  --color-canvas: #0f131b;
+  --color-surface: #151a23;
+  --color-subtle: #1c2430;
+  --color-hairline: #293241;
+  --color-border-strong: #3a4657;
+  --color-ink: #f1f2ee;
+  --color-ink-secondary: #b0bac9;
+  --color-ink-muted: #8995a8;
+  --color-accent: #9aadff;
+  --color-accent-hover: #b6c3ff;
+  --color-accent-tint: #202c53;
+  color-scheme: dark;
+}
+
+html[data-theme='day'] {
+  color-scheme: light;
+}
+
 @layer base {
   html {
     background-color: var(--color-canvas);

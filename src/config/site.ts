@@ -18,7 +18,7 @@ export interface SiteConfig {
     title: string;
     description: string;
     cadence: string;
-    /** Set this to an external provider form endpoint (e.g., Buttondown, Beehiiv, ConvertKit) when selected. */
+    /** Set PUBLIC_NEWSLETTER_ACTION_URL to the provider's hosted HTML form endpoint. */
     actionUrl: string | null;
   };
   social: {
@@ -50,7 +50,7 @@ export const SITE_CONFIG: SiteConfig = {
     description:
       'Receive one curated digest of engineering essays, security analyses, and practical technical guides. Zero sponsored noise.',
     cadence: 'Published weekly on Thursdays.',
-    actionUrl: null,
+    actionUrl: import.meta.env.PUBLIC_NEWSLETTER_ACTION_URL?.trim() || null,
   },
   social: {
     github: 'https://github.com/earthwithai',

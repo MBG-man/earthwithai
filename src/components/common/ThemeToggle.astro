@@ -1,0 +1,48 @@
+---
+import { Moon, Sun } from '@lucide/astro';
+---
+
+<button
+  type="button"
+  id="theme-toggle"
+  class="text-ink hover:bg-subtle inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xs transition-colors"
+  aria-label="Switch to night mood"
+  aria-pressed="false"
+  title="Switch to night mood"
+>
+  <Moon class="theme-icon-day h-[18px] w-[18px]" aria-hidden="true" />
+  <Sun class="theme-icon-night hidden h-[18px] w-[18px]" aria-hidden="true" />
+</button>
+
+<script>
+  const toggle = document.getElementById('theme-toggle');
+
+  if (toggle) {
+    const syncToggle = () => {
+      const isNight = document.documentElement.dataset.theme === 'night';
+      const nextMood = isNight ? 'day' : 'night';
+      const label = `Switch to ${nextMood} mood`;
+
+      toggle.setAttribute('aria-label', label);
+      toggle.setAttribute('aria-pressed', String(isNight));
+      toggle.setAttribute('title', label);
+      toggle.querySelector('.theme-icon-day')?.classList.toggle('hidden', isNight);
+      toggle.querySelector('.theme-icon-night')?.classList.toggle('hidden', !isNight);
+    };
+
+    syncToggle();
+
+    toggle.addEventListener('click', () => {
+      const nextTheme = document.documentElement.dataset.theme === 'night' ? 'day' : 'night';
+      document.documentElement.dataset.theme = nextTheme;
+
+      try {
+        localStorage.setItem('earthwithai-theme', nextTheme);
+      } catch {
+        // Private browsing and blocked storage should not prevent the toggle from working.
+      }
+
+      syncToggle();
+    });
+  }
+</script>

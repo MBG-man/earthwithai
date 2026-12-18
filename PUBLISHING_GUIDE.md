@@ -45,6 +45,20 @@ src/content/articles/2026/your-article-slug.mdx
 6. **Publish:**
    - Ensure `draft: false` is set, then merge the PR into `main`. Cloudflare Pages rebuilds and deploys automatically.
 
+### Newsletter setup
+
+The newsletter form uses Buttondown's hosted HTML form endpoint, so subscriber confirmation and
+delivery stay outside the static site. Set `PUBLIC_NEWSLETTER_ACTION_URL` in the Cloudflare Pages
+production environment to:
+
+```text
+https://buttondown.com/api/emails/embed-subscribe/<your-buttondown-username>
+```
+
+The variable is read at build time. Do not commit a personal `.env` file; use Cloudflare Pages
+Settings → Variables and Secrets for the production value. Until it is configured, the form stays
+disabled and directs readers to RSS instead of collecting addresses.
+
 ---
 
 ## 3. Validation Rules Enforced at Build Time

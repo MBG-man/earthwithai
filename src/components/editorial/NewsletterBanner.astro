@@ -44,6 +44,7 @@ const statusId = `${id}-status`;
                 placeholder="you@domain.com"
                 class="bg-canvas text-ink border-border-strong focus:border-accent h-[46px] flex-1 rounded-xs border px-3.5 text-base"
               />
+              <input type="hidden" name="embed" value="1" />
               <button
                 type="submit"
                 class="bg-accent border-accent hover:bg-accent-hover hover:border-accent-hover inline-flex h-[46px] cursor-pointer items-center justify-center rounded-xs border px-5 text-[0.9375rem] font-semibold whitespace-nowrap text-white transition-colors"
@@ -52,7 +53,8 @@ const statusId = `${id}-status`;
               </button>
             </div>
             <p class="text-ink-secondary m-0 text-xs">
-              By subscribing you agree to our{' '}
+              You will receive a confirmation email before any newsletter is sent. By subscribing
+              you agree to our{' '}
               <a href="/privacy-policy/" class="underline underline-offset-2 hover:text-accent">
                 Privacy Policy
               </a>
@@ -86,8 +88,7 @@ const statusId = `${id}-status`;
               </button>
             </div>
             <p class="text-ink-secondary m-0 text-xs">
-              Email delivery is provider-independent and awaiting activation. You can follow all
-              new dispatches immediately via{' '}
+              Newsletter signup is not configured yet. Follow all new dispatches via{' '}
               <a href="/rss.xml" class="text-accent underline underline-offset-2">
                 RSS (/rss.xml)
               </a>
@@ -115,7 +116,7 @@ const statusId = `${id}-status`;
       const statusEl = targetId ? document.getElementById(targetId) : null;
       if (statusEl) {
         statusEl.textContent =
-          'No email newsletter provider is connected yet, so your address was not stored. Please use the RSS feed (/rss.xml) until an email service is configured.';
+          'Newsletter signup is not configured yet, so your address was not stored. Please use the RSS feed (/rss.xml) until the newsletter is activated.';
         statusEl.hidden = false;
       }
     });
