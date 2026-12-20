@@ -12,7 +12,11 @@ const inputId = `${id}-email-input`;
 const statusId = `${id}-status`;
 ---
 
-<section id={id} class={compact ? 'py-10 lg:py-12' : 'py-12 lg:py-16'} aria-labelledby={`${id}-heading`}>
+<section
+  id={id}
+  class={compact ? 'py-10 lg:py-12' : 'py-12 lg:py-16'}
+  aria-labelledby={`${id}-heading`}
+>
   <div class="editorial-container">
     <div class="border-border-strong border-t-accent bg-surface grid grid-cols-1 items-center gap-6 rounded-xs border border-t-[3px] p-6 md:p-8 lg:grid-cols-[1.2fr_1fr] lg:gap-12 lg:p-11">
       <div>
@@ -21,94 +25,148 @@ const statusId = `${id}-status`;
           id={`${id}-heading`}
           class="font-serif-display text-ink mt-2 mb-2.5 text-[1.65rem] leading-[1.18] lg:text-[2rem]"
         >
-          {compact ? 'Follow future engineering dispatches.' : 'Deep technical reporting, delivered weekly.'}
+          {compact
+            ? 'Follow future engineering dispatches.'
+            : 'Deep technical reporting, delivered weekly.'}
         </h2>
         <p class="text-ink-secondary m-0 max-w-[52ch] text-[0.9375rem] leading-relaxed">
           {description} {cadence}
         </p>
       </div>
 
-      {
-        actionUrl ? (
-          <form action={actionUrl} method="post" class="flex flex-col gap-2.5">
-            <label for={inputId} class="sr-only">
-              Email address
-            </label>
-            <div class="flex flex-col gap-2.5 sm:flex-row">
-              <input
-                id={inputId}
-                type="email"
-                name="email"
-                required
-                autocomplete="email"
-                placeholder="you@domain.com"
-                class="bg-canvas text-ink border-border-strong focus:border-accent h-[46px] flex-1 rounded-xs border px-3.5 text-base"
-              />
-              <input type="hidden" name="embed" value="1" />
-              <button
-                type="submit"
-                class="bg-accent border-accent hover:bg-accent-hover hover:border-accent-hover inline-flex h-[46px] cursor-pointer items-center justify-center rounded-xs border px-5 text-[0.9375rem] font-semibold whitespace-nowrap text-white transition-colors"
-              >
-                Subscribe
-              </button>
-            </div>
-            <p class="text-ink-secondary m-0 text-xs">
-              You will receive a confirmation email before any newsletter is sent. By subscribing
-              you agree to our{' '}
-              <a href="/privacy-policy/" class="underline underline-offset-2 hover:text-accent">
-                Privacy Policy
-              </a>
-              .
-            </p>
-          </form>
-        ) : (
-          <form
-            data-newsletter-unconfigured
-            data-status-target={statusId}
-            class="flex flex-col gap-2.5"
-          >
-            <label for={inputId} class="sr-only">
-              Email address
-            </label>
-            <div class="flex flex-col gap-2.5 sm:flex-row">
-              <input
-                id={inputId}
-                type="email"
-                name="email"
-                required
-                autocomplete="email"
-                placeholder="you@domain.com"
-                class="bg-canvas text-ink border-border-strong focus:border-accent h-[46px] flex-1 rounded-xs border px-3.5 text-base"
-              />
-              <button
-                type="submit"
-                class="bg-accent border-accent hover:bg-accent-hover hover:border-accent-hover inline-flex h-[46px] cursor-pointer items-center justify-center rounded-xs border px-5 text-[0.9375rem] font-semibold whitespace-nowrap text-white transition-colors"
-              >
-                Subscribe
-              </button>
-            </div>
-            <p class="text-ink-secondary m-0 text-xs">
-              Newsletter signup is not configured yet. Follow all new dispatches via{' '}
-              <a href="/rss.xml" class="text-accent underline underline-offset-2">
-                RSS (/rss.xml)
-              </a>
-              .
-            </p>
-            <p
-              id={statusId}
-              role="status"
-              aria-live="polite"
-              hidden
-              class="border-hairline bg-subtle text-ink m-0 rounded-xs border px-3 py-2 text-[0.8125rem]"
+      {actionUrl ? (
+        <form
+          action={actionUrl}
+          method="post"
+          data-newsletter-form
+          data-status-target={statusId}
+          class="flex flex-col gap-2.5"
+        >
+          <label for={inputId} class="sr-only">
+            Email address
+          </label>
+          <div class="flex flex-col gap-2.5 sm:flex-row">
+            <input
+              id={inputId}
+              type="email"
+              name="email"
+              required
+              autocomplete="email"
+              placeholder="you@domain.com"
+              class="bg-canvas text-ink border-border-strong focus:border-accent h-[46px] flex-1 rounded-xs border px-3.5 text-base"
             />
-          </form>
-        )
-      }
+            <input type="hidden" name="embed" value="1" />
+            <input
+              type="text"
+              name="website"
+              tabindex="-1"
+              autocomplete="off"
+              aria-hidden="true"
+              class="hidden"
+            />
+            <button
+              type="submit"
+              class="bg-accent border-accent hover:bg-accent-hover hover:border-accent-hover inline-flex h-[46px] cursor-pointer items-center justify-center rounded-xs border px-5 text-[0.9375rem] font-semibold whitespace-nowrap text-white transition-colors"
+            >
+              Subscribe
+            </button>
+          </div>
+          <p class="text-ink-secondary m-0 text-xs">
+            By subscribing you agree to our{' '}
+            <a href="/privacy-policy/" class="underline underline-offset-2 hover:text-accent">
+              Privacy Policy
+            </a>
+            .
+          </p>
+          <p
+            id={statusId}
+            role="status"
+            aria-live="polite"
+            hidden
+            class="border-hairline bg-subtle text-ink m-0 rounded-xs border px-3 py-2 text-[0.8125rem]"
+          />
+        </form>
+      ) : (
+        <form
+          data-newsletter-unconfigured
+          data-status-target={statusId}
+          class="flex flex-col gap-2.5"
+        >
+          <label for={inputId} class="sr-only">
+            Email address
+          </label>
+          <div class="flex flex-col gap-2.5 sm:flex-row">
+            <input
+              id={inputId}
+              type="email"
+              name="email"
+              required
+              autocomplete="email"
+              placeholder="you@domain.com"
+              class="bg-canvas text-ink border-border-strong focus:border-accent h-[46px] flex-1 rounded-xs border px-3.5 text-base"
+            />
+            <button
+              type="submit"
+              class="bg-accent border-accent hover:bg-accent-hover hover:border-accent-hover inline-flex h-[46px] cursor-pointer items-center justify-center rounded-xs border px-5 text-[0.9375rem] font-semibold whitespace-nowrap text-white transition-colors"
+            >
+              Subscribe
+            </button>
+          </div>
+          <p class="text-ink-secondary m-0 text-xs">
+            Newsletter signup is not configured yet. Follow all new dispatches via{' '}
+            <a href="/rss.xml" class="text-accent underline underline-offset-2">
+              RSS (/rss.xml)
+            </a>
+            .
+          </p>
+          <p
+            id={statusId}
+            role="status"
+            aria-live="polite"
+            hidden
+            class="border-hairline bg-subtle text-ink m-0 rounded-xs border px-3 py-2 text-[0.8125rem]"
+          />
+        </form>
+      )}
     </div>
   </div>
 </section>
 
 <script>
+  document.querySelectorAll<HTMLFormElement>('[data-newsletter-form]').forEach((form) => {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const targetId = form.dataset.statusTarget;
+      const statusEl = targetId ? document.getElementById(targetId) : null;
+      const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (!statusEl || !submitButton) return;
+
+      submitButton.disabled = true;
+      submitButton.textContent = 'Joining...';
+      statusEl.hidden = true;
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        const result = (await response.json()) as { success?: boolean; message?: string };
+        statusEl.textContent = result.message || 'Please try again later.';
+        statusEl.hidden = false;
+        statusEl.classList.toggle('text-accent', Boolean(result.success));
+        if (result.success) form.reset();
+      } catch {
+        statusEl.textContent = 'We could not start the subscription. Please try again.';
+        statusEl.hidden = false;
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Subscribe';
+      }
+    });
+  });
+
   document.querySelectorAll<HTMLFormElement>('[data-newsletter-unconfigured]').forEach((form) => {
     form.addEventListener('submit', (event) => {
       event.preventDefault();

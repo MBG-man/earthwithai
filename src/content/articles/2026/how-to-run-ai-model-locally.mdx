@@ -1,0 +1,330 @@
+---
+title: "How to Run an AI Model Locally on Your Own Computer"
+description: "Run an AI model privately on your own PC or Mac. This December 2026 guide covers tools, hardware limits, real privacy and cost trade-offs, and a working setup."
+category: "artificial-intelligence"
+tags:
+  - "local-llm"
+  - "ollama"
+  - "lm-studio"
+  - "ai-privacy"
+  - "open-weight-models"
+author: "editorial-desk"
+publishedAt: 2026-12-20
+featured: false
+draft: false
+coverImage: "../../../assets/images/articles/2026/how-to-run-ai-model-locally-cover.png"
+coverImageAlt: "A laptop with a glowing chip inside a dashed boundary, while a cloud outside the boundary is connected to it by a broken line"
+seoTitle: "How to Run an AI Model Locally: Setup, Hardware and Privacy (2026)"
+---
+import KeyTakeaways from '../../../components/mdx/KeyTakeaways.astro';
+import Callout from '../../../components/mdx/Callout.astro';
+
+<KeyTakeaways>
+  <ul>
+    <li>You can run a capable AI model on an ordinary modern computer. Install a tool such as Ollama or LM Studio, download a model that fits your memory, and chat with it, even offline.</li>
+    <li>Memory is the limit that matters most. A 4-bit version of a model needs roughly half a gigabyte of memory per billion parameters for the weights alone, plus room for the conversation.</li>
+    <li>Local means private for your prompts and answers, but not automatically private for everything. Downloads, optional cloud features and a badly configured server can all leak.</li>
+    <li>Local models are smaller and usually less capable than the largest cloud systems. Test them on your own tasks before relying on them.</li>
+    <li>For most people, local AI saves little money. Its real benefits are privacy, control and offline use.</li>
+  </ul>
+</KeyTakeaways>
+
+Yes, you can run an AI model on your own computer, and it is easier than it used to be. The short version is this: install a free tool, download an open-weight model small enough for your computer's memory, and start chatting. Your prompts and the model's answers then stay on your machine instead of travelling to a company's servers.
+
+That simple summary hides some real trade-offs, though. Local models are smaller than the biggest cloud models, memory limits what you can run, a few features quietly use the internet, and a careless setting can expose your model server to strangers. This guide walks through what running locally actually means, what hardware you need, how privacy and cost really work out, and a step-by-step setup with working code. Tools and model names in this area change quickly, so everything here reflects official documentation as of December 2026.
+
+## What "running locally" actually means
+
+When you chat with a typical AI service, your message goes over the internet to a data centre, where the model runs on powerful hardware, and the answer comes back. Running locally moves that last step onto your own machine. This is called **inference**: using an already-trained model, as opposed to training one, which takes vastly more resources.
+
+Two ingredients make it work.
+
+- **An open-weight model.** The company that trained it has published the model's weights, the billions of numbers that make up what it learned, so anyone can download them. "Open weight" is not always the same as "open source". Licences vary, so check the terms if you plan to use a model commercially. Google's Gemma 4 family, for example, is released under the Apache 2.0 licence.
+- **A runtime.** This is the program that loads those weights into memory and generates text. Popular choices include Ollama, LM Studio and the open-source llama.cpp engine that several tools are built on.
+
+The weights are stored in files, usually in a format called GGUF, which is designed to run efficiently on ordinary computers and often comes pre-compressed, a trick called quantization that we cover below.
+
+## Is it worth it? Local versus cloud
+
+Local AI is not better or worse than cloud AI. It is a different set of trade-offs.
+
+| | Local model | Cloud service |
+| --- | --- | --- |
+| Where prompts go | Stay on your computer | Sent to the provider's servers |
+| Model size and quality | Limited by your memory, so usually smaller | Largest and most capable models available |
+| Cost | No per-use fee, but hardware and electricity | Subscription or per-use pricing |
+| Works offline | Yes, once the model is downloaded | No |
+| Up-to-date knowledge | Only what the model was trained on, unless you add search | Often includes web search and tools |
+| Setup effort | Some | None |
+| Control | You choose the model, settings and updates | The provider decides |
+
+Local models make the most sense when your data is sensitive, when you want to work without an internet connection, when you want to experiment or build software without usage fees, or simply when you are curious how these systems work.
+
+### How private is it, really?
+
+The core privacy claim holds. Ollama's documentation states that it runs locally and does not see your prompts or data when you use local models, and LM Studio's privacy policy says that when you run models locally, none of your messages, chat histories or documents are transmitted from your system.
+
+Several things still touch the internet, and it helps to know which.
+
+- **Downloading models and updates** requires a connection, and the download itself reveals which model you chose to the server you fetch it from.
+- **LM Studio** processes anonymised search queries when you search for or download models, according to its privacy policy, and offers optional cloud features.
+- **Ollama** also offers cloud-hosted models and web search. When you use those, your prompts are processed on Ollama's servers. Ollama says it does not store or log that content or train on it, but the data has left your machine. Model names ending in `:cloud` or `-cloud` use this route.
+- **Anything you build around the model**, such as a plug-in that fetches web pages, can send data elsewhere.
+
+<Callout type="security" title="Switching off Ollama's cloud features">
+  If you want Ollama strictly local, its documentation says you can disable the cloud features by setting the environment variable `OLLAMA_NO_CLOUD=1` and restarting Ollama, or by setting `disable_ollama_cloud` to true in `~/.ollama/server.json`. You then lose cloud models and web search, which is the point.
+</Callout>
+
+Local also does not protect you from malware on your computer, and a local model connected to tools or documents can still be steered by hidden instructions in what it reads. The prompt injection risks we have written about apply to local agents too.
+
+## Will your computer handle it?
+
+The deciding factor is **memory**: the video memory (VRAM) on a graphics card, or the unified memory shared by a Mac's processor and graphics. The model's weights must be loaded into memory to run quickly. If they do not fit, the system spills over into slower system memory and everything gets slower.
+
+### The sizing rule
+
+A model's size is described in parameters, such as 4B for 4 billion. Each parameter is stored as a number, and the precision of that number determines the memory. A useful estimate for the weights is:
+
+**memory in GB ≈ parameters in billions × bits per weight ÷ 8, plus about 20 percent overhead**
+
+Here it is as a few lines of Python, compared with Google's published memory table for Gemma 4:
+
+```python
+def weights_gb(params_billion, bits, overhead=0.20):
+    """Rough memory to load the weights: parameters x bits / 8, plus overhead."""
+    return params_billion * bits / 8 * (1 + overhead)
+
+google_q4 = {"Gemma 4 12B": (12, 6.7), "Gemma 4 26B A4B": (26, 14.4), "Gemma 4 31B": (31, 17.5)}
+for name, (b, published) in google_q4.items():
+    est = weights_gb(b, 4)
+    print(f"{name:16s} 4-bit estimate {est:5.1f} GB | published {published:5.1f} GB")
+```
+
+When we ran it, the estimates came out 6 to 8 percent above Google's published figures, so it is a slightly cautious rule of thumb. Notice what the formula says: shrinking from 16-bit to 4-bit weights cuts memory to a quarter.
+
+### Quantization: the trick that makes this possible
+
+**Quantization** stores each weight with fewer bits. A 16-bit model becomes 8-bit or 4-bit, trading a little accuracy for a big reduction in memory. Most downloadable models are already quantized, and names like `Q4_K_M` describe the scheme.
+
+How much quality do you lose? A January 2026 study evaluated 13 llama.cpp quantization formats on one model, Llama-3.1-8B-Instruct. Its average benchmark score was 69.47 at full 16-bit precision, 69.15 for `Q4_K_M`, and 65.49 for the most aggressive 3-bit format. The `Q4_K_M` file was about 69 percent smaller. The authors found 3-bit formats were the clearest degradation, especially on multi-step maths. Treat this as one model on a handful of benchmarks, not a universal law. Google also offers official quantization-aware versions of Gemma 4 that it says perform nearly identically to full precision.
+
+A side benefit: on CPUs, smaller files also generate text faster, because generation is often limited by how quickly weights can be read from memory.
+
+### What fits where
+
+Google's Gemma 4 documentation gives approximate memory for the weights alone, including 20 percent overhead, at 4-bit precision:
+
+| Gemma 4 size | 4-bit weights | 8-bit weights | 16-bit weights |
+| --- | --- | --- | --- |
+| E2B | 2.9 GB | 5.7 GB | 11.4 GB |
+| E4B | 4.5 GB | 8.9 GB | 17.9 GB |
+| 12B | 6.7 GB | 13.4 GB | 26.7 GB |
+| 26B A4B | 14.4 GB | 28.8 GB | 57.7 GB |
+| 31B | 17.5 GB | 34.9 GB | 69.9 GB |
+
+Google notes that these figures exclude the memory needed by supporting software and by the conversation itself. A few practical consequences follow.
+
+- **Leave headroom.** Your operating system and other apps use memory too, and the conversation (the context window) grows with every message. As a rule of thumb, aim for a model whose 4-bit weights use well under your available memory.
+- **Mixture-of-experts models are bigger than they look.** The 26B A4B model activates only 4 billion parameters per token, which makes it fast, but Google points out that all 26 billion must still be loaded into memory.
+- **Context costs memory.** Ollama's default context window is 4,096 tokens, and you can raise it, at the price of more memory. Ollama can also store the conversation cache at lower precision with `OLLAMA_KV_CACHE_TYPE`. Its documentation says `q8_0` uses about half the memory of the default with a very small loss in precision.
+
+Putting it together, a rough starting guide:
+
+| Your available memory | Reasonable starting point |
+| --- | --- |
+| About 8 GB | A small model such as Gemma 4 E2B or E4B |
+| About 16 GB | E4B or 12B comfortably; 26B A4B is a stretch |
+| 24 to 32 GB | 26B A4B or 31B at 4-bit |
+| 64 GB and above | Larger models, or higher-precision versions |
+
+These are our estimates from the published memory figures, not benchmarks. Use `ollama ps` (explained below) to see what actually happens on your machine.
+
+<Callout type="note" title="You do not need a graphics card to try this">
+  Ollama can run models entirely on the CPU, using system memory. It is slower than a GPU, so stick to small models, but it is a perfectly good way to try local AI on a laptop you already own.
+</Callout>
+
+## A setup guide with Ollama
+
+Ollama is a free tool that handles downloading models and running them, with a simple command line and a local web service. These steps follow Ollama's and Google's official documentation as of December 2026.
+
+### Step 1: Check your memory
+
+Find your computer's RAM, and on a PC, your graphics card's VRAM. Use the table above to choose a size. When unsure, start smaller.
+
+### Step 2: Install Ollama
+
+Download the installer for macOS or Windows from ollama.com/download. On Linux, Ollama's documentation gives an install script:
+
+```bash
+curl -fsSL https://ollama.com/install.sh | sh
+```
+
+<Callout type="security" title="Think before piping a script into your shell">
+  Running a script straight from the internet executes whatever it contains. It is a standard way to install software on Linux, and it is the method Ollama documents, but you can download the script first and read it, or use the manual download from the same site if you prefer.
+</Callout>
+
+### Step 3: Download and run a model
+
+Ollama names models as `name:tag`. Google's documentation lists the Gemma 4 tags as `gemma4:e2b`, `gemma4:e4b`, `gemma4:26b` and `gemma4:31b`, and Ollama's page also shows a 12B version. To download and start chatting with a small one:
+
+```bash
+ollama run gemma4:e4b
+```
+
+The first run downloads the model. Be aware that the plain name `gemma4`, with no tag, points to a default version that Ollama lists at roughly 9.6 GB to download, so it is worth choosing a tag deliberately. Type a message and press Enter, and type `/bye` to leave.
+
+### Step 4: Check that it is using your graphics card
+
+While a model is loaded, run:
+
+```bash
+ollama ps
+```
+
+The `PROCESSOR` column tells you where the model lives. `100% GPU` means it is entirely on the graphics card. `100% CPU` means system memory, and something like `48%/52% CPU/GPU` means it is split, which usually means it is too big for your video memory and will be slower. If that happens, try a smaller model.
+
+### Step 5: Useful everyday commands
+
+```bash
+ollama list          # models you have downloaded
+ollama stop gemma4:e4b   # unload a model from memory right away
+```
+
+By default Ollama keeps a model in memory for five minutes after its last use so the next request is fast. Models are stored in `~/.ollama/models` on macOS, `/usr/share/ollama/.ollama/models` on Linux and `C:\Users\<you>\.ollama\models` on Windows, and they take up real disk space, so delete ones you no longer use.
+
+### Step 6: Give it more room to think
+
+If a long conversation seems to lose the thread, the context window may be too small. You can raise it for a session:
+
+```bash
+OLLAMA_CONTEXT_LENGTH=8192 ollama serve
+```
+
+or, inside an `ollama run` chat, with `/set parameter num_ctx 4096`. If the Ollama app or service is already running in the background, set the variable the way Ollama's FAQ describes for your operating system (for example with `launchctl` on macOS or user environment variables on Windows) and restart Ollama. Larger windows use more memory.
+
+### Prefer a graphical app?
+
+**LM Studio** offers a desktop app where you browse and download models, chat in a window and optionally run a local server. According to its website, it supports Apple Silicon Macs, Windows on x86 or ARM, and Linux on x86 computers with a processor that supports AVX2. It runs GGUF models and says it does not collect data or monitor what you do. Check its terms if you want to use it for commercial work. **llama.cpp** is the engine underneath many of these tools, aimed at people who want maximum control and are comfortable with the command line.
+
+## Using your local model from code
+
+Ollama also runs a web service on your own computer, at `http://localhost:11434`. Its documentation says it binds to 127.0.0.1 by default, meaning only programs on your machine can reach it. Here is a minimal Python chat client that uses only the standard library and streams the answer word by word:
+
+```python
+import json
+import urllib.request
+
+OLLAMA_URL = "http://localhost:11434/api/chat"   # Ollama's default local address
+MODEL = "gemma4:e4b"                              # use any model you have pulled
+
+def ask(question, history=None):
+    messages = (history or []) + [{"role": "user", "content": question}]
+    body = json.dumps({"model": MODEL, "messages": messages, "stream": True}).encode()
+    request = urllib.request.Request(OLLAMA_URL, data=body,
+                                     headers={"Content-Type": "application/json"})
+    reply = ""
+    with urllib.request.urlopen(request) as response:
+        for line in response:                      # one JSON object per line
+            chunk = json.loads(line)
+            piece = chunk.get("message", {}).get("content", "")
+            print(piece, end="", flush=True)       # show words as they arrive
+            reply += piece
+            if chunk.get("done"):
+                break
+    print()
+    return messages + [{"role": "assistant", "content": reply}]
+
+history = ask("In two sentences, what is quantization?")
+history = ask("Now explain it to a ten-year-old.", history)
+```
+
+The model has no memory between requests, so the code sends the whole conversation each time, which is how follow-up questions work. The request format follows Ollama's documented `/api/chat` endpoint. Ollama also offers an OpenAI-compatible endpoint at `/v1/chat/completions`, and its documentation says the local server requires no API key, which lets many existing tools talk to your local model by changing one address.
+
+<Callout type="note" title="How we tested this">
+  We could not download and run a full model in our test environment. We tested the Python client against a mock server that follows Ollama's documented streaming format, and it handled multi-turn history and streaming correctly. The Ollama commands come from its official documentation, so run a quick test on your own machine before relying on them.
+</Callout>
+
+## What does it cost?
+
+Running locally has no per-message fee, but "free" is misleading. The real costs are hardware, electricity and your time.
+
+- **Electricity** is small for occasional use. A graphics card drawing 150 watts while generating for two hours a day, at 15 cents per kilowatt-hour, costs about $1.35 a month.
+- **Hardware** dominates. If you already own a capable machine, the extra cost is nearly zero. If you would have to buy new hardware just for this, it can take years to pay back.
+
+Here is a small calculator so you can plug in your own numbers. The values are illustrative, not current prices:
+
+```python
+def monthly_electricity(watts, hours_per_day, price_per_kwh, days=30):
+    return watts / 1000 * hours_per_day * days * price_per_kwh
+
+def breakeven_months(hardware_cost, monthly_cloud_spend, monthly_power_cost):
+    saving = monthly_cloud_spend - monthly_power_cost
+    return float("inf") if saving <= 0 else hardware_cost / saving
+
+power = monthly_electricity(watts=150, hours_per_day=2, price_per_kwh=0.15)
+print(f"Electricity: ${power:.2f}/month")
+print(f"New $1,500 machine vs $20/month cloud spend: {breakeven_months(1500, 20, power):.0f} months")
+print(f"New $1,500 machine vs $200/month cloud spend: {breakeven_months(1500, 200, power):.1f} months")
+```
+
+With those example numbers the output was $1.35 a month in electricity, roughly 80 months to pay back a $1,500 machine against a $20 monthly cloud bill, and about 7.6 months against a $200 bill. Moderate users rarely save money by buying hardware, while heavy, steady usage such as running software against a model all day can.
+
+<Callout type="warning" title="2026 is a bad year to buy memory">
+  Computer memory prices have risen sharply since late 2025 because AI data centres are absorbing supply. Counterpoint Research reported that global DRAM revenue rose 369 percent year over year in the third quarter of 2026, and industry commentators expect tight supply to persist for some time. Graphics cards, which carry their own memory, are affected too. This is a strong reason to try local AI on hardware you already own before spending anything.
+</Callout>
+
+## Security: do not accidentally put your model on the internet
+
+By default, Ollama listens only on your own machine. The risk comes when people change that so they can reach the model from elsewhere. Ollama's documentation shows how to expose it by setting `OLLAMA_HOST` to `0.0.0.0`, and also states that the local API requires no authentication.
+
+That combination has already caused problems at scale. In January 2026, researchers at SentinelLABS and Censys reported finding 175,108 Ollama servers reachable from the public internet, and over 48 percent advertised tool-calling abilities. An exposed model server can be used by strangers for free computing, to generate spam or phishing text, or, if it is connected to tools, to do more damage. A November 2026 Cloud Security Alliance note citing Rapid7 said that 4,209 of 7,675 internet-exposed Ollama servers in one sample, about 55 percent, showed signs that someone other than the owner had used them.
+
+Here is a short checklist.
+
+| Risk | What can go wrong | What to do |
+| --- | --- | --- |
+| Exposed server | Strangers use your model, or abuse any tools connected to it | Keep the default localhost binding. Do not set `OLLAMA_HOST=0.0.0.0` on a machine with a public IP address. For remote access, use a VPN or an authenticated gateway |
+| Untrusted model files | Some model formats can run code when loaded | Download from reputable publishers and prefer formats such as GGUF and safetensors, which store data rather than code. Hugging Face's security documentation warns about the pickle format used by many older PyTorch files |
+| Outdated software | Known flaws in runtimes, for example a 2024 Ollama path-traversal bug and a chat-template flaw in an older llama-cpp-python | Keep your tools updated |
+| Tools and agents | A model that can read files, browse or send messages can be steered by hidden instructions in what it reads | Limit what it can access, and require approval for risky actions |
+| Cloud features | Prompts leave your machine | Disable them if you want strictly local use |
+
+## Troubleshooting
+
+- **Slow answers.** Run `ollama ps`. If the model is split across CPU and GPU, it does not fit in video memory. Choose a smaller model or a more compressed version.
+- **Out-of-memory errors.** Close other programs, choose a smaller model, or reduce the context length.
+- **The model forgets earlier messages.** The conversation has outgrown the context window. Raise it, or start a new chat.
+- **Answers are worse than you expected.** Try a larger model if you can fit one, a higher-quality quantization, or a clearer prompt. Remember that smaller models make more mistakes.
+- **The model confidently invents facts.** All language models do this, local ones included, and a model without web access does not know recent events. Check anything important.
+
+## When local is the wrong choice
+
+Be honest about the limits. Cloud systems are usually the better option when you need the highest-quality reasoning or coding help, when you need current information, when your machine has little memory, or when you only use AI occasionally and a subscription costs less than new hardware. Many people end up using both: a local model for private or offline work, and a cloud service for hard problems.
+
+## Summary
+
+Running an AI model locally comes down to three decisions. Pick a runtime such as Ollama or LM Studio, pick an open-weight model whose 4-bit weights fit comfortably in your memory, and keep the setup locked down so only you can reach it. Done properly, you get a private, offline assistant with no usage fees. The price is smaller models, some setup, and the need to verify its answers.
+
+The practical next step is to try it today on the computer you already have. Install Ollama, run a small model, check `ollama ps`, and see how it handles a few tasks you actually care about. If it handles them well, you have a private assistant. If it falls short, you have learned that cheaply.
+
+<Callout type="note" title="Transparency note">
+  This article was drafted with the help of an AI model made by Anthropic, a company that also sells cloud AI services of the kind compared with local models above. We relied on official documentation and primary sources for every product claim, and we say where a figure comes from a single study or a vendor.
+</Callout>
+
+## Frequently Asked Questions
+
+### Is running AI locally completely private?
+
+Your prompts and answers stay on your machine when you use a local model, according to both Ollama and LM Studio. But downloads, update checks, optional cloud features and anything you connect to the model can still use the internet, and local does not protect against malware or a misconfigured server. Treat it as much more private than a cloud chatbot, not as absolute.
+
+### Do I need a graphics card?
+
+No. Ollama can run models on the CPU using ordinary memory, and the `ollama ps` command shows where a model is running. It will be slower than on a GPU, so choose a small model. A graphics card or a Mac with plenty of unified memory makes larger models practical.
+
+### Can I use it without an internet connection?
+
+Yes, once the model is on your disk. LM Studio describes itself as able to run entirely on-device and offline, and Ollama runs models locally after you have downloaded them. You will need a connection to download models and updates, and anything that depends on live data, such as web search, will not work offline.
+
+### Why is my local model worse than the big chatbots?
+
+Mainly size. The largest cloud models are far bigger than anything most computers can hold, and they often have web search and other tools. Compression through quantization costs some accuracy too, though less than many people expect at 4 to 5 bits. A local model can still be excellent for drafting, summarising your own documents and everyday questions, so judge it on your own tasks.

@@ -18,7 +18,7 @@ export interface SiteConfig {
     title: string;
     description: string;
     cadence: string;
-    /** Set PUBLIC_NEWSLETTER_ACTION_URL to the provider's hosted HTML form endpoint. */
+    /** Set PUBLIC_NEWSLETTER_ACTION_URL to /api/newsletter for the Brevo Pages Function. */
     actionUrl: string | null;
   };
   social: {

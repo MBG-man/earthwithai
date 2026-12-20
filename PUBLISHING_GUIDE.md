@@ -47,37 +47,48 @@ src/content/articles/2026/your-article-slug.mdx
 
 ### Newsletter setup
 
-The newsletter form uses Buttondown's hosted HTML form endpoint, so subscriber confirmation and
-delivery stay outside the static site. Set `PUBLIC_NEWSLETTER_ACTION_URL` in the Cloudflare Pages
-production environment to:
+The newsletter form submits to a Cloudflare Pages Function, which adds the email directly to a Brevo
+list. This lets you build the list before a double-opt-in email template or custom sending domain is
+ready. The Brevo API key remains server-side. Set `PUBLIC_NEWSLETTER_ACTION_URL` in the Cloudflare
+Pages production environment to:
 
 ```text
-https://buttondown.com/api/emails/embed-subscribe/<your-buttondown-username>
+/api/newsletter
 ```
 
-The variable is read at build time. Do not commit a personal `.env` file; use Cloudflare Pages
-Settings → Variables and Secrets for the production value. Until it is configured, the form stays
-disabled and directs readers to RSS instead of collecting addresses.
+Set these additional runtime variables in Cloudflare Pages Settings > Variables and Secrets:
+
+- `BREVO_API_KEY`: a Brevo v3 API key with contact permissions.
+- `BREVO_LIST_ID`: the numeric Brevo list that should receive subscribers.
+
+This initial flow is single opt-in: it stores the address in the selected list and does not send an
+email. Before sending campaigns, configure a verified sender and consider switching back to a
+double-opt-in flow with a Brevo confirmation template.
+
+The public variable is read at build time; the Brevo variables are read by the Pages Function at
+request time. Do not commit a personal `.env` file. Until the public action URL is configured, the
+form stays disabled and directs readers to RSS instead of collecting addresses.
 
 ---
 
 ## 3. Validation Rules Enforced at Build Time
 
-| Field | Validation Rule |
-| --- | --- |
-| **`category`** | Must match one of the 6 IDs in `src/content/categories/`: `artificial-intelligence`, `software-development`, `cybersecurity`, `technology`, `innovation`, `tutorials-and-guides`. |
-| **`author`** | Must match a valid profile ID in `src/content/authors/` (e.g., `editorial-desk`, `systems-desk`). |
-| **`tags`** | Array of `1` to `6` strings (`2`–`40` chars), with no duplicates after lowercase kebab-case normalization. |
-| **`publishedAt` / `updatedAt`** | Coerced dates (`YYYY-MM-DD`). `updatedAt` must be on or after `publishedAt`. |
-| **`draft`** | Boolean (default `false`). When `true`, excluded from Homepage, archives, RSS, search index, and sitemap. Future-dated articles follow the same rule until their publication date. |
-| **`coverImage` / `coverImageAlt`** | Optional, but if `coverImage` is supplied, `coverImageAlt` is mandatory. |
-| **`readingTime`** | Optional positive integer (minutes). Automatically computed from word count (~225 WPM) when omitted. |
+| Field                              | Validation Rule                                                                                                                                                                    |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`category`**                     | Must match one of the 6 IDs in `src/content/categories/`: `artificial-intelligence`, `software-development`, `cybersecurity`, `technology`, `innovation`, `tutorials-and-guides`.  |
+| **`author`**                       | Must match a valid profile ID in `src/content/authors/` (e.g., `editorial-desk`, `systems-desk`).                                                                                  |
+| **`tags`**                         | Array of `1` to `6` strings (`2`–`40` chars), with no duplicates after lowercase kebab-case normalization.                                                                         |
+| **`publishedAt` / `updatedAt`**    | Coerced dates (`YYYY-MM-DD`). `updatedAt` must be on or after `publishedAt`.                                                                                                       |
+| **`draft`**                        | Boolean (default `false`). When `true`, excluded from Homepage, archives, RSS, search index, and sitemap. Future-dated articles follow the same rule until their publication date. |
+| **`coverImage` / `coverImageAlt`** | Optional, but if `coverImage` is supplied, `coverImageAlt` is mandatory.                                                                                                           |
+| **`readingTime`**                  | Optional positive integer (minutes). Automatically computed from word count (~225 WPM) when omitted.                                                                               |
 
 ---
 
 ## 4. Updating Existing Articles
 
 When making substantive technical updates or corrections to a published article:
+
 1. Edit the `.md`/`.mdx` file on a new branch.
 2. Add or update `updatedAt: YYYY-MM-DD` in frontmatter (keeping `publishedAt` unchanged).
 3. The article header, `TechArticle` JSON-LD `dateModified`, and XML sitemap `<lastmod>` update automatically on merge.

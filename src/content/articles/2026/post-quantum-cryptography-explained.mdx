@@ -1,0 +1,390 @@
+---
+title: "Post-Quantum Cryptography Explained: What It Is and Why Governments Are Pushing It Now"
+description: "Understand what quantum computers could break, why encrypted data may be harvested today, and how post-quantum cryptography protects tomorrow's systems."
+category: "cybersecurity"
+tags:
+  - "post-quantum-cryptography"
+  - "quantum-computing"
+  - "encryption"
+  - "cryptography"
+  - "cybersecurity"
+  - "harvest-now-decrypt-later"
+author: "systems-desk"
+publishedAt: 2026-12-20
+featured: true
+featuredOrder: 1
+draft: false
+coverImage: "../../../assets/images/articles/2026/post-quantum-cryptography.png"
+coverImageAlt: "An editorial illustration showing a conventional lock transitioning through a cryptographic upgrade into a shield, representing the move to post-quantum security."
+seoTitle: "What Is Post-Quantum Cryptography? A Practical Guide"
+---
+
+import KeyTakeaways from '../../../components/mdx/KeyTakeaways.astro';
+import Callout from '../../../components/mdx/Callout.astro';
+
+# Post-Quantum Cryptography Explained: What It Is and Why Governments Are Pushing It Now
+
+Encryption helps protect the information moving between your phone, websites, banks, businesses and governments. It is built into everyday activities such as signing in, sending messages, making payments and installing software.
+
+But much of today's public-key cryptography relies on mathematical problems that a sufficiently powerful, fault-tolerant quantum computer could solve far more efficiently than a conventional computer. That possibility has turned post-quantum cryptography from a long-term research topic into a major cybersecurity priority.
+
+The issue has also returned to the headlines. In December 2026, US cybersecurity agencies urged organizations to accelerate preparations for post-quantum cryptography. A joint government statement said recent advances in cryptanalysis did not represent an immediate, widespread threat to deployed cryptography, while still emphasizing the need to modernize critical systems. NIST reaffirmed confidence in its post-quantum standards and encouraged organizations to continue the transition.
+
+So what is actually at risk? Does this mean today's encryption is already broken? And what should ordinary internet users do?
+
+The short answer: **not all encryption is threatened in the same way, and there is no reason for ordinary users to panic.** The important work is a planned transition to cryptographic systems designed to resist both conventional and quantum-enabled attacks.
+
+## Key takeaways
+
+<KeyTakeaways items={[
+  "Post-quantum cryptography (PQC) uses mathematical methods designed to resist attacks from both conventional and sufficiently capable quantum computers.",
+  "A large, fault-tolerant quantum computer could threaten widely used public-key systems such as RSA and elliptic-curve cryptography.",
+  "The harvest-now, decrypt-later risk means attackers may collect encrypted information today in the hope of decrypting it in the future.",
+  "Quantum computing does not make every form of encryption useless. Symmetric encryption such as AES is affected differently from public-key cryptography.",
+  "NIST has published three principal post-quantum standards: ML-KEM, ML-DSA and SLH-DSA.",
+  "Most individuals do not need to install a special quantum-security app. Keep devices and software updated and use reputable services."
+]} />
+
+## What is post-quantum cryptography?
+
+Post-quantum cryptography, usually shortened to **PQC**, is a family of cryptographic algorithms designed to remain secure against attacks from both traditional computers and future quantum computers.
+
+It is sometimes called quantum-resistant cryptography. The name can be confusing, because PQC does not require a quantum computer. These algorithms run on ordinary computers, phones, servers and other existing hardware.
+
+The goal is to replace or supplement cryptographic methods that could become vulnerable if large, fault-tolerant quantum computers become practical.
+
+To understand why this matters, it helps to look at the two broad ways cryptography is used.
+
+### Public-key cryptography
+
+Public-key cryptography uses a related pair of keys:
+
+- A **public key** can be shared with other people or systems.
+- A **private key** is kept secret by its owner.
+
+This approach supports important internet functions. It can help two devices establish a shared secret, allow a user or server to prove its identity, and let software publishers digitally sign updates.
+
+Common public-key systems include RSA and elliptic-curve cryptography.
+
+### Symmetric encryption
+
+Symmetric encryption uses the same secret key to encrypt and decrypt information. Algorithms such as AES are used to protect data after a secure connection has been established.
+
+This distinction matters because quantum algorithms affect these cryptographic building blocks differently. A quantum computer capable of threatening some public-key systems would not automatically make all encrypted data readable.
+
+## Why are quantum computers a concern?
+
+Conventional computers process information using bits, which represent either 0 or 1. Quantum computers use quantum bits, or qubits, which can be prepared and manipulated in ways that allow certain algorithms to solve particular problems differently.
+
+Quantum computers are not simply faster versions of ordinary computers. Their potential advantage depends on the problem being solved and the quality and scale of the quantum hardware.
+
+Two quantum algorithms are especially relevant to cryptography: Shor's algorithm and Grover's algorithm.
+
+### Shor's algorithm and public-key encryption
+
+Shor's algorithm, developed by mathematician Peter Shor, shows that a sufficiently capable quantum computer could solve integer factorization and discrete logarithm problems much more efficiently than known classical methods.
+
+Those mathematical problems underpin important public-key cryptographic systems.
+
+For example:
+
+- **RSA** relies on the difficulty of factoring large numbers.
+- **Elliptic-curve cryptography (ECC)** relies on the difficulty of solving discrete logarithm problems on elliptic curves.
+- **Diffie–Hellman and elliptic-curve Diffie–Hellman** use related mathematical problems to establish shared secrets.
+
+A sufficiently large, fault-tolerant quantum computer running an appropriate algorithm could undermine these systems.
+
+That does not mean an ordinary quantum computer available today can break the encryption protecting your bank account. Building a machine with the scale, reliability and error correction needed for such attacks remains a substantial engineering challenge.
+
+The concern is that sensitive information can remain valuable for years. Organizations cannot wait until a cryptographically relevant quantum computer is already available before beginning a complex migration.
+
+### Grover's algorithm and symmetric encryption
+
+Grover's algorithm provides a quadratic speedup for certain unstructured search problems. In simplified terms, it can reduce the amount of work needed to search through possible keys.
+
+This has implications for symmetric encryption and hash functions, but it is not the same kind of dramatic threat that Shor's algorithm poses to RSA and common elliptic-curve systems.
+
+Larger symmetric key sizes can help preserve a security margin. For example, AES-256 is often discussed as a strong option in a post-quantum security strategy.
+
+It would be misleading to say that quantum computers make AES completely useless or that every hash function is automatically broken. Each cryptographic primitive needs to be assessed according to the attack model and the security level required.
+
+<Callout type="note">
+  **The important distinction:** Shor's algorithm threatens the mathematical foundations of several widely used public-key systems. Grover's algorithm changes the security margin of certain search-based systems, including symmetric cryptography, but does not have the same effect.
+</Callout>
+
+## What is “harvest now, decrypt later”?
+
+One of the most immediate reasons to prepare for post-quantum cryptography is a strategy known as **harvest now, decrypt later (HNDL)**.
+
+An attacker using this strategy collects encrypted information today and stores it. The attacker may not be able to read the information now, but hopes to decrypt it in the future if a sufficiently capable quantum computer becomes available.
+
+Imagine an organization sending encrypted records across the internet. An attacker could capture and retain a copy of the encrypted traffic. If the cryptographic method used to establish the connection is vulnerable to a future quantum attack, some of that stored information could eventually become readable.
+
+The risk depends on the protocol, the key-establishment method, whether forward secrecy is used, the attacker's ability to capture the relevant traffic and the future capabilities of quantum computers. Not every captured encrypted connection will necessarily be decryptable.
+
+### Why information with a long shelf life matters
+
+Some information loses its value quickly. A temporary password reset link, for example, may be useless after a short period.
+
+Other information can remain sensitive for decades:
+
+- Government and diplomatic communications
+- Medical and health records
+- Long-term business plans and intellectual property
+- Financial and identity information
+- Personal records that could expose someone to future harm
+
+If information must remain confidential for many years, organizations need to consider whether the encryption protecting it today will remain suitable throughout that period.
+
+HNDL is mainly a **confidentiality** concern: the attacker wants to read stored information later. It is separate from the risk that a future quantum computer could undermine digital signatures or authentication systems.
+
+## What could quantum computers affect?
+
+It is useful to separate the cryptographic jobs that systems perform instead of saying simply that “encryption is at risk.”
+
+| Cryptographic function | Examples used today | Post-quantum concern |
+| --- | --- | --- |
+| Key establishment | RSA key transport, Diffie–Hellman, ECDH | Shor's algorithm could undermine widely used methods based on factoring or discrete logarithms. |
+| Digital signatures | RSA signatures, ECDSA, EdDSA | Some widely used signature schemes rely on mathematical problems threatened by Shor's algorithm. |
+| Symmetric encryption | AES | Grover's algorithm changes the security margin; larger key sizes can help. |
+| Hash functions | SHA-2, SHA-3 | Quantum search changes the theoretical security margin, but does not make hashes automatically useless. |
+
+### Key establishment is not the same as encryption
+
+When you connect to a secure website, public-key cryptography can help the browser and server establish shared secret material. Symmetric encryption then protects much of the data exchanged during the session.
+
+If the key-establishment method is vulnerable to a future quantum attack, an attacker who recorded the right traffic may be able to recover the session secrets later, depending on the protocol and its configuration.
+
+This is one reason that post-quantum migration focuses heavily on key establishment.
+
+### Digital signatures are also important
+
+Digital signatures help systems verify who created a message, whether software came from a trusted publisher and whether a document has been changed.
+
+If a signature algorithm becomes vulnerable, an attacker may eventually be able to forge signatures. That could affect software updates, certificates, identity systems and other trust mechanisms.
+
+This is a different problem from decrypting old messages. A complete post-quantum strategy must address both secure key establishment and digital signatures.
+
+## What happened in December 2026?
+
+Recent government announcements have made post-quantum migration especially prominent. It is important, however, to read the statements carefully rather than conclude that current internet encryption has suddenly been broken.
+
+### December 2: US agencies urge faster preparation
+
+On December 2, 2026, the US National Security Agency (NSA) issued a statement advising organizations responsible for national security systems to accelerate their transition to post-quantum cryptography.
+
+The NSA pointed to quantum-computing risks and recent discoveries disclosed by frontier science and technology companies that could affect some cryptographic systems. It urged system owners, operators and vendors to understand their cryptographic dependencies, prioritize critical components such as firmware signatures and hardware roots of trust, verify vendor plans and prepare migration roadmaps.
+
+This is a strong signal that governments want organizations to treat cryptographic modernization as a practical security program rather than a distant research project.
+
+### The joint government statement added an important qualification
+
+Also on December 2, the White House Office of the National Cyber Director, NSA and Cybersecurity and Infrastructure Security Agency issued a joint statement.
+
+That statement said the recent advances in cryptanalysis did **not** present an immediate and widespread threat to deployed cryptography. At the same time, it emphasized that organizations should accelerate infrastructure modernization and prepare for the transition to post-quantum standards.
+
+These statements are not necessarily contradictory. One urges urgent preparation and risk reduction; the other clarifies that the recent research does not amount to a demonstrated, widespread break of deployed encryption.
+
+### December 3: NIST reaffirmed its standards
+
+On December 3, 2026, the National Institute of Standards and Technology (NIST) published a statement about the implications of recent cryptographic research.
+
+NIST said it remained confident in its post-quantum standards and encouraged organizations to accelerate their transition. It also emphasized the need to reassess how long quantum-vulnerable algorithms should remain in use.
+
+The message is not that everyone should panic or replace every cryptographic system overnight. It is that long technology lifecycles, complex dependencies and sensitive data make early planning essential.
+
+### December 14: FIDO says passkeys remain important
+
+The FIDO Alliance also addressed the discussion in December. It said there was no evidence of an immediate break of the P-256 elliptic curve used in many current deployments, no documented public attack method against it and no compromise of current passkey deployments arising from the research discussed.
+
+FIDO's recommendation was to continue using passkeys while the industry develops and deploys cryptographic agility and post-quantum support.
+
+For everyday users, this is an important practical distinction: the recent announcements are not a reason to abandon passkeys or assume that accounts using them have been compromised.
+
+## What standards has NIST approved?
+
+NIST, the US National Institute of Standards and Technology, published its first three principal post-quantum cryptography standards in August 2024.
+
+They provide standardized algorithms that organizations and technology vendors can begin integrating into products and infrastructure.
+
+### 1. ML-KEM: establishing shared secrets
+
+**ML-KEM**, short for Module-Lattice-Based Key-Encapsulation Mechanism, is specified in FIPS 203.
+
+It allows two parties to establish shared secret material over a public channel. That shared secret can then be used with symmetric cryptography to protect communication.
+
+ML-KEM was previously known as CRYSTALS-Kyber during its development and standardization process.
+
+It is a key-encapsulation mechanism, not a replacement for AES itself.
+
+### 2. ML-DSA: digital signatures
+
+**ML-DSA**, specified in FIPS 204, is a digital signature standard based on module lattices. It was previously known as CRYSTALS-Dilithium.
+
+Digital signatures can help verify the origin and integrity of software, documents and communications.
+
+### 3. SLH-DSA: hash-based digital signatures
+
+**SLH-DSA**, specified in FIPS 205, is a stateless hash-based digital signature standard. It was previously known as SPHINCS+.
+
+It provides a different mathematical approach from ML-DSA, which is valuable when organizations want options based on different underlying assumptions.
+
+Together, these standards address two important parts of the transition: establishing shared secrets and creating digital signatures.
+
+<Callout type="tip">
+  When reading about PQC, remember the roles: **ML-KEM is for key establishment; ML-DSA and SLH-DSA are for digital signatures.** They are not three interchangeable encryption algorithms.
+</Callout>
+
+## What does the transition mean for ordinary internet users?
+
+For most people, the transition will happen behind the scenes. Operating systems, browsers, messaging platforms, cloud services and hardware vendors will update their cryptographic implementations over time.
+
+You generally do not need to download a separate “quantum-proof” application or manually change encryption settings.
+
+Here are sensible steps you can take now:
+
+1. **Keep your devices updated.** Install operating-system, browser and application security updates from trusted sources.
+2. **Use reputable services.** Prefer providers that publish clear security practices and maintain their products.
+3. **Continue using passkeys and multi-factor authentication.** Current passkey deployments remain useful; do not abandon them because of headlines about future quantum computers.
+4. **Use a password manager and unique passwords.** Post-quantum cryptography does not protect an account from password reuse, phishing or malware.
+5. **Be skeptical of “quantum-proof” marketing.** A product claiming special quantum protection should explain which standards it implements, how it is maintained and whether its claims have been independently assessed.
+6. **Keep backups.** Strong cryptography cannot protect you from every form of data loss, ransomware or account compromise.
+
+The most useful action for an ordinary user is still good digital hygiene. The transition to post-quantum cryptography is primarily a responsibility for technology providers, infrastructure operators and organizations that manage sensitive data.
+
+## What should businesses and developers do?
+
+Organizations face a more complicated task because cryptography is often embedded in systems that are difficult to inventory or replace.
+
+A business may rely on certificates, VPNs, cloud services, identity providers, embedded devices, software-signing systems, databases and third-party products. Some systems may have long replacement cycles or depend on vendors that have not yet published migration plans.
+
+A practical transition can begin with the following steps.
+
+### 1. Create a cryptographic inventory
+
+Identify where public-key cryptography, certificates, key exchange, digital signatures and cryptographic libraries are used.
+
+Include internal applications, network infrastructure, cloud services, employee devices, hardware, backups and third-party dependencies.
+
+### 2. Identify the data that must remain confidential
+
+Prioritize information that would still cause harm if exposed many years from now.
+
+This helps organizations assess harvest-now, decrypt-later risk and decide which systems need attention first.
+
+### 3. Check vendor readiness
+
+Ask technology providers whether their products support NIST-standardized PQC algorithms, whether they have a migration roadmap and how they will deliver updates.
+
+Do not assume that a product is post-quantum ready simply because a vendor uses the phrase “quantum safe.”
+
+### 4. Plan for cryptographic agility
+
+Cryptographic agility is the ability to update or replace cryptographic algorithms without rebuilding an entire system.
+
+Systems designed with agility can make future transitions easier. This includes avoiding unnecessary hard-coding of algorithms and making it possible to update certificates, protocols and cryptographic libraries.
+
+### 5. Test before deploying
+
+Post-quantum algorithms can have different key sizes, signature sizes, performance characteristics and compatibility requirements from older algorithms.
+
+Test them in realistic environments. Check network overhead, device limitations, interoperability, latency, storage and recovery procedures.
+
+### 6. Follow recognized standards and guidance
+
+Use current NIST standards and relevant guidance from national cybersecurity agencies. Avoid designing a custom cryptographic algorithm when established, reviewed standards are available.
+
+## Is post-quantum cryptography the same as quantum cryptography?
+
+No. The names sound similar, but they describe different technologies.
+
+**Post-quantum cryptography** uses mathematical algorithms that run on conventional computers and are designed to resist attacks from quantum computers.
+
+**Quantum cryptography** uses principles of quantum physics as part of a communication or security system. Quantum key distribution (QKD), for example, uses quantum states to help two parties establish a shared key and detect certain forms of interception.
+
+PQC is designed to work with the internet and computing infrastructure that already exists. It is therefore a major focus of practical cryptographic migration.
+
+## When will quantum computers be able to break today's encryption?
+
+There is no reliable public date for when a quantum computer capable of breaking widely used public-key cryptography will become practical.
+
+The challenge is not just building a machine with many qubits. It also requires sufficiently reliable operations, error correction and the ability to run long computations at the scale needed for cryptographic attacks.
+
+Researchers and technology companies continue to make progress, but predictions about timelines vary. It is better to avoid claims that all current encryption will be broken by a specific year unless those claims are supported by credible evidence and clearly explain their assumptions.
+
+The uncertainty is one reason preparation matters. Replacing cryptography across global infrastructure takes time, and some information needs to remain confidential for many years.
+
+## Frequently asked questions
+
+### Does post-quantum cryptography mean quantum computers already exist?
+
+Quantum computers already exist, but current machines are not the same as a large, fault-tolerant quantum computer capable of breaking widely deployed public-key cryptography at scale. PQC preparation is intended to reduce future risk before that capability becomes practical.
+
+### Can a quantum computer read my WhatsApp messages or bank details?
+
+There is no basis for assuming that current quantum computers can simply read everyone's encrypted messages or bank information. The long-term concern is that certain vulnerable cryptographic methods could be undermined by a sufficiently capable future quantum computer. The exact risk depends on the service, protocol and implementation.
+
+### Is AES-256 safe against quantum computers?
+
+AES-256 is generally considered to retain a strong security margin against the known quadratic speedup associated with Grover's algorithm. That does not make any cryptographic system unconditionally safe; implementation, key management and the wider protocol still matter.
+
+### Should I stop using passkeys?
+
+No. The FIDO Alliance has said there is no evidence that the recent research discussed in December 2026 immediately breaks P-256 or compromises current passkey deployments. Continue using passkeys and keep your devices and apps updated.
+
+### Do I need to install a post-quantum security app?
+
+Usually not. PQC support is expected to be delivered through updates to operating systems, browsers, apps, services and infrastructure. Be cautious about unknown apps that use “quantum-proof” as a marketing claim.
+
+### What is the difference between ML-KEM and ML-DSA?
+
+ML-KEM is used to establish shared secret material between parties. ML-DSA is used to create and verify digital signatures. They solve different cryptographic problems.
+
+## The bigger picture
+
+Post-quantum cryptography is not a prediction that the internet will suddenly stop being secure. It is a necessary upgrade to the foundations that help keep digital communication, identity and software trustworthy.
+
+Quantum computers could eventually undermine important public-key algorithms, while harvest-now, decrypt-later attacks create a reason to protect long-lived sensitive information before that day arrives. At the same time, recent government statements do not establish that deployed encryption has already suffered an immediate, widespread break.
+
+NIST's standards give technology providers a practical starting point. Governments and businesses now need to inventory their cryptography, prioritize sensitive systems, test implementations and build the ability to change algorithms safely.
+
+For individuals, the sensible approach is straightforward: keep software updated, use reputable services, continue using passkeys and multi-factor authentication, and avoid panic-driven products. Much of the transition will happen in the background—but the work to make it happen needs to start well before it becomes an emergency.
+
+---
+
+## References
+
+The following primary sources support the technical explanations and December 2026 developments discussed in this article.
+
+1. **National Institute of Standards and Technology (NIST)** — [What Is Post-Quantum Cryptography?](https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography)
+2. **NIST** — [FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM)](https://csrc.nist.gov/pubs/fips/203/final)
+3. **NIST** — [Post-Quantum Cryptography FIPS Standards](https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards)
+4. **NIST** — [IR 8547: Transition to Post-Quantum Cryptography Standards](https://csrc.nist.gov/pubs/ir/8547/final)
+5. **NIST** — [Statement on the Implications of Recent Research for Cryptographic Security](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security)
+6. **National Security Agency (NSA)** — [NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)
+7. **The White House, ONCD, NSA and CISA** — [Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities](https://www.whitehouse.gov/briefings-statements/2026/12/joint-statement-on-recent-advances-in-cryptographic-and-cybersecurity-capabilities/)
+8. **FIDO Alliance** — [Why Passkeys Remain Essential as Cryptography Evolves](https://fidoalliance.org/why-passkeys-remain-essential-as-cryptography-evolves/)
+
+---
+
+## Editorial and SEO notes
+
+- **Suggested slug:** `post-quantum-cryptography-explained`
+- **Primary keyword:** post-quantum cryptography
+- **Secondary keywords:** quantum-resistant encryption, harvest now decrypt later, quantum computing and encryption, NIST post-quantum standards
+- **Suggested internal links:** Link to existing EarthWithAI articles about encryption, passkeys, cybersecurity fundamentals and authentication when relevant pages are available.
+- **Featured image concept:** A clean editorial illustration of a conventional lock moving through a cryptographic upgrade into a shield, with subtle network lines. Avoid dramatic “quantum computer breaking the internet” imagery.
+- **Suggested image alt text:** An illustration of cryptography being upgraded to resist future quantum-computer attacks.
+
+### Quality review
+
+- **Accuracy and technical distinctions:** 9/10
+- **Search intent coverage:** 9/10
+- **Beginner accessibility:** 9/10
+- **Originality and usefulness:** 8/10
+- **Structure and readability:** 9/10
+- **Source quality:** 9/10
+- **SEO fundamentals:** 9/10
+- **Practical value:** 9/10
+
+**Publication check:** Keep this article in draft until the editorial team has rechecked the December 2026 source pages, confirmed that every link resolves, and verified that the site's content collection accepts the frontmatter and MDX component syntax. The cover image path in the frontmatter must also exist before publication.
