@@ -17,6 +17,24 @@ coverImage: "../../../assets/images/articles/2026/what-is-a-gpu-cover.png"
 coverImageAlt: "A graphics processing unit with parallel computing lanes connected to high-speed memory."
 seoTitle: "What Is a GPU? How GPUs Power Modern AI"
 ---
+import KeyTakeaways from '../../../components/mdx/KeyTakeaways.astro';
+import Callout from '../../../components/mdx/Callout.astro';
+
+<KeyTakeaways>
+  <ul>
+    <li>A GPU is a processor built to perform many calculations in parallel, making it useful for graphics and many AI workloads.</li>
+    <li>AI relies on repeated matrix and vector calculations, which GPUs can accelerate with parallel processing and specialised hardware.</li>
+    <li>GPU performance depends on more than compute power. Memory capacity determines what can fit, while memory bandwidth determines how quickly data can reach the processor.</li>
+    <li>CPUs, GPUs, NPUs and other accelerators serve different roles. Not every AI task requires a powerful discrete GPU.</li>
+    <li>If you want to run AI locally, start with the model and workload you need, then check memory, compute performance and software support before choosing hardware.</li>
+  </ul>
+</KeyTakeaways>
+
+A graphics processing unit, or GPU, has become one of the most important pieces of modern AI infrastructure. But why does artificial intelligence need a chip originally designed to draw images? The answer is parallel processing: many AI systems perform huge numbers of similar mathematical operations, and GPUs are designed to handle that kind of work efficiently.
+
+There is another part of the story that is just as important. A GPU needs enough fast memory to hold a model and the data it is processing. That is why memory capacity and bandwidth can matter as much as headline computing power when you are choosing hardware for AI.
+
+This guide explains what a GPU does, how it differs from a CPU, why AI workloads benefit from it, and which specifications matter when running AI locally.
 
 ## What is a GPU?
 
@@ -113,8 +131,8 @@ If the GPU can perform calculations faster than memory can supply the required d
 
 A workload can therefore be limited by computation, memory capacity, memory bandwidth, or a combination of these. More processing cores do not guarantee proportionally faster results if data movement becomes the bottleneck.
 
-<Callout type="note">
-  **Capacity and bandwidth are not interchangeable.** More VRAM lets a GPU hold a larger working set. More bandwidth lets it move data faster. A GPU can have plenty of capacity but limited bandwidth, or high bandwidth but not enough capacity for a particular model.
+<Callout type="note" title="Capacity and bandwidth are not the same thing">
+  More VRAM lets a GPU hold a larger working set. More bandwidth lets it move data faster. A GPU can have plenty of capacity but limited bandwidth, or high bandwidth but not enough capacity for a particular model.
 </Callout>
 
 ## A practical example: choosing a GPU for a local AI model
@@ -192,6 +210,10 @@ But AI performance is not just about how many calculations a chip can perform. T
 
 **If you are choosing hardware for AI, check memory capacity, memory bandwidth, compute performance and software support together.** Start with the model you want to run and the task you want to perform; then choose hardware that fits those requirements.
 
+<Callout type="note" title="Editorial note">
+  This article is an educational overview, not a GPU buying guide or a performance ranking. GPU specifications and software support vary by model and can change over time, so check the manufacturer's documentation for the exact hardware you are considering.
+</Callout>
+
 ## Frequently asked questions
 
 ### Does every computer have a GPU?
@@ -214,7 +236,6 @@ No. More VRAM can allow larger models or workloads to fit, but it does not autom
 
 A GPU is a parallel processor used for graphics and many general compute workloads, including AI. An NPU is a specialised AI accelerator designed for selected neural-network operations, often with an emphasis on efficient on-device processing. Capabilities and software support differ by product.
 
----
 
 ## References
 
