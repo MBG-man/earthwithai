@@ -1,0 +1,225 @@
+---
+title: "What Is a GPU, and Why Did AI Make It So Important?"
+description: "Learn what a GPU does, how parallel processing works, and why memory capacity and bandwidth matter so much for modern AI workloads."
+category: "technology"
+tags:
+  - "GPU"
+  - "artificial intelligence"
+  - "computer hardware"
+  - "parallel processing"
+  - "GPU memory"
+  - "AI infrastructure"
+author: "systems-desk"
+publishedAt: 2026-12-20
+featured: false
+draft: false
+coverImage: "../../../assets/images/articles/2026/what-is-a-gpu-cover.png"
+coverImageAlt: "A graphics processing unit with parallel computing lanes connected to high-speed memory."
+seoTitle: "What Is a GPU? How GPUs Power Modern AI"
+---
+
+## What is a GPU?
+
+A **graphics processing unit (GPU)** is a processor designed to perform many calculations at the same time. It was originally developed to draw graphics, but its ability to handle large batches of similar calculations also makes it useful for artificial intelligence, scientific computing and other data-heavy work.
+
+AI made GPUs especially important because many machine-learning operations involve repeating mathematical calculations across huge arrays of numbers. A GPU can divide much of this work among many processing units. But raw computing power is only part of the story: the GPU also needs enough fast memory to hold the model and the data being processed.
+
+That second point explains why two GPUs with impressive performance figures can behave very differently when running an AI model. **Compute determines how quickly a chip can perform calculations; memory capacity and bandwidth determine how much data it can work with and how quickly that data can reach the chip.**
+
+## GPU vs CPU: what is the difference?
+
+A computer's **central processing unit (CPU)** is a general-purpose processor. It handles operating-system tasks, runs applications, coordinates devices and deals with a wide variety of instructions. A CPU typically has a smaller number of powerful cores designed to respond quickly to different kinds of work.
+
+A GPU is designed around a different priority: throughput. It has many processing units that can work on separate pieces of a large calculation at once. Individual GPU cores are not simply miniature CPU cores; the architectures are built for different workloads.
+
+Think of a restaurant kitchen. A CPU is like a small team of experienced chefs: each can handle a complicated order, make decisions and switch between tasks. A GPU is like a large team preparing many portions of the same dish at once. It is efficient when the work can be divided into lots of similar steps.
+
+Neither approach is universally better. A computer needs a CPU to coordinate and manage general tasks. A GPU can accelerate the parts of a workload that contain enough parallel work to keep its processing units busy.
+
+| Workload | CPU's typical strength | GPU's typical strength |
+| --- | --- | --- |
+| Operating system and application control | Handles varied instructions and coordination | Usually not the main processor for this work |
+| Web browsing and office work | Strong general-purpose performance | Helps with graphics and selected accelerated tasks |
+| 3D graphics and video effects | Coordinates application and supporting tasks | Performs large amounts of graphics computation |
+| AI model training | Prepares data and coordinates work | Accelerates many matrix and tensor calculations |
+| AI inference | Can run smaller or optimised models | Can accelerate larger or compute-intensive models |
+
+The best systems use both. The CPU prepares and coordinates work, while the GPU accelerates suitable calculations.
+
+## Why parallel processing makes GPUs useful
+
+Parallel processing means dividing a task into smaller pieces that can be processed at the same time.
+
+Imagine adding two very large lists of numbers. Each number in the first list is added to the number in the same position in the second list. The calculation for one pair does not depend on the result for another pair. A GPU can distribute many of those independent additions across its processing units.
+
+This is a simplified example, but it illustrates why GPUs are effective at workloads with many similar operations.
+
+### Why AI fits this design
+
+Many AI models rely on operations involving matrices and vectors. A matrix is a rectangular arrangement of numbers; a vector is a one-dimensional list of numbers. Neural networks repeatedly multiply and combine these values as information moves through the model.
+
+For example, an image-recognition model transforms numerical representations of an image through layers of calculations. During training, the model also compares its predictions with expected answers and adjusts internal parameters. Large parts of this work can be expressed as operations that run in parallel.
+
+Modern GPUs include specialised hardware for certain matrix operations, in addition to more general-purpose processing units. NVIDIA calls one such class of hardware Tensor Cores. Other GPU vendors use their own architectures and terminology. The key idea is that many AI workloads contain large amounts of structured numerical work that specialised parallel hardware can accelerate.
+
+## Why AI needs so much GPU power
+
+AI workloads place heavy demands on both computation and data movement. Two major stages are model training and model inference.
+
+### Training: learning the model's parameters
+
+Training is the process of adjusting a model's parameters using examples. A training system repeatedly performs calculations, measures how far the model's predictions are from the desired results, and updates the parameters.
+
+Large training jobs can involve enormous numbers of operations across large datasets. GPUs are useful because much of the calculation can be distributed across many processing units. Large projects may use multiple GPUs and servers working together.
+
+Training is not automatically a GPU-only job. CPUs, storage, networking and software all contribute. If data cannot be prepared or delivered quickly enough, the GPU may spend time waiting rather than calculating.
+
+### Inference: using a trained model
+
+Inference is what happens when a trained model is used to produce an output. When you ask an AI assistant a question, the model processes the input and generates a response. That is inference.
+
+Inference can also be computationally demanding, particularly when a model is large, many people use it at once, or the application needs quick responses. GPUs can accelerate the mathematical operations involved, but the amount of memory available can be just as important as the number of calculations the chip can perform.
+
+Smaller models and lighter workloads may run adequately on CPUs, integrated graphics or dedicated AI accelerators. A discrete GPU is not required for every AI feature.
+
+## The memory problem: why GPU power is not enough
+
+A GPU needs to access the model's parameters, intermediate results and input data while it works. These values must be stored somewhere.
+
+Most discrete GPUs have their own high-speed memory, commonly called **video random-access memory (VRAM)**. In data-centre accelerators, this may use high-bandwidth memory (HBM); consumer graphics cards commonly use types of GDDR memory.
+
+Two properties matter especially:
+
+- **Memory capacity** is how much data the GPU can keep in its memory at one time.
+- **Memory bandwidth** is how quickly data can be transferred to and from that memory.
+
+They solve different problems. Capacity is about how much can fit. Bandwidth is about how quickly the chip can access what is stored.
+
+### Capacity: can the model fit?
+
+Think of GPU memory as a workbench. A larger workbench can hold more tools and materials at once. If the workbench is too small, you must move items in and out of storage while working.
+
+AI models contain parameters, often called weights. These values occupy memory. The model may also need memory for temporary calculations, input data, outputs and—in some workloads—additional state used during generation or training.
+
+If available GPU memory is insufficient, the system may need to split work across multiple GPUs, move some data to system RAM, use a smaller or compressed model, or reduce the workload. These workarounds can add complexity and may reduce performance.
+
+This is why a GPU with a very fast processor but limited VRAM may not be suitable for a model that requires more memory than the card provides.
+
+### Bandwidth: how quickly can data reach the processor?
+
+A large workbench is useful, but the materials still need to reach the people working there. Memory bandwidth is similar to the width of the route connecting the GPU's processing hardware to its memory.
+
+If the GPU can perform calculations faster than memory can supply the required data, the processor may spend time waiting. This is one reason memory bandwidth can be a major factor in AI performance.
+
+A workload can therefore be limited by computation, memory capacity, memory bandwidth, or a combination of these. More processing cores do not guarantee proportionally faster results if data movement becomes the bottleneck.
+
+<Callout type="note">
+  **Capacity and bandwidth are not interchangeable.** More VRAM lets a GPU hold a larger working set. More bandwidth lets it move data faster. A GPU can have plenty of capacity but limited bandwidth, or high bandwidth but not enough capacity for a particular model.
+</Callout>
+
+## A practical example: choosing a GPU for a local AI model
+
+Suppose you want to run an AI language model on your own computer rather than sending prompts to a cloud service. Before comparing headline performance numbers, ask four questions.
+
+1. **Will the model fit in memory?** The model's files and its runtime memory requirements matter. The size of a downloaded model file is not always the full amount of memory required while it is running.
+2. **What numerical format does it use?** Models may use different precisions or quantisation levels. Quantisation reduces the number of bits used for model values and can lower memory requirements, with trade-offs that depend on the model and method.
+3. **How much memory does the workload need beyond the weights?** Context length, batch size, temporary buffers and the software runtime can all add memory use.
+4. **How quickly can the GPU move data?** Once the model fits, bandwidth and compute performance both influence how quickly it can generate results.
+
+For a language model, a longer conversation context can require additional memory for information the model keeps available during generation. Serving several users or processing multiple requests together can increase memory requirements too.
+
+There is no single VRAM number that guarantees every model will run well. Requirements depend on the model architecture, parameter count, numerical format, context length, software and workload.
+
+### What is quantisation?
+
+Quantisation is a technique for representing model values with fewer bits. A model may be stored or run using lower-precision numerical formats than the format used during its original training.
+
+The practical benefit is that the model can use less memory and sometimes run faster on supported hardware. The trade-off is that reducing precision can affect output quality or accuracy. The result depends on the model and quantisation method, so it is better to test the actual model than assume every quantised version behaves identically.
+
+## What GPU specifications should you understand?
+
+GPU product pages can be full of technical figures. For AI, these are some of the most useful terms to recognise.
+
+| Specification | What it tells you | Why it matters |
+| --- | --- | --- |
+| VRAM capacity | How much dedicated memory is available | Determines whether a model and its working data can fit |
+| Memory bandwidth | How quickly data can move between memory and the GPU | Can limit performance when workloads need frequent data access |
+| Compute performance | The chip's calculation capability | Helps indicate how quickly supported operations may run |
+| Tensor or matrix acceleration | Hardware support for certain numerical operations | Can accelerate AI workloads when software uses supported formats |
+| Power and cooling | Electrical and thermal requirements | Affects system design, sustained performance and operating cost |
+| Software support | Drivers, libraries and framework compatibility | Determines whether AI tools can use the GPU effectively |
+
+Do not compare GPUs using one number alone. Theoretical compute figures may use different precisions or measurement methods, and real performance depends on the software and workload. A GPU that is excellent for one model may not be the best choice for another.
+
+## Are GPUs the only chips used for AI?
+
+No. GPUs are important, but they are part of a wider AI hardware ecosystem.
+
+- **CPUs** can run many AI workloads, particularly smaller models or tasks that do not benefit enough from GPU acceleration.
+- **NPUs (neural processing units)** are specialised accelerators often integrated into laptops and phones. They are designed to handle selected AI operations efficiently, especially on-device tasks.
+- **TPUs and other AI accelerators** are designed for particular machine-learning operations and deployment environments.
+- **FPGAs and custom ASICs** can accelerate specific workloads, depending on their design and software support.
+
+The best choice depends on the workload, performance target, power budget, cost and available software. A laptop NPU may be a sensible way to run selected background AI features efficiently, while a large model-training project may need data-centre GPUs or another specialised accelerator.
+
+## Why GPUs became central to the AI industry
+
+The rise of deep learning increased demand for hardware capable of performing large numbers of numerical operations efficiently. GPUs were already used for graphics and scientific computing, and their parallel architecture made them a natural fit for many neural-network workloads.
+
+Software ecosystems also mattered. Tools such as NVIDIA's CUDA programming platform made it possible for developers to use GPUs for general-purpose computing rather than graphics alone. Frameworks and libraries built on GPU capabilities helped make accelerated machine learning more accessible.
+
+As AI models and services grew, demand expanded beyond the processor itself. Data-centre operators also needed high-speed memory, fast connections between accelerators, networking, power delivery and cooling. Modern AI infrastructure is a system, not just a powerful chip.
+
+GPUs became prominent not because every AI task requires one, but because many high-demand AI workloads benefit from the combination of parallel processing, specialised matrix hardware and high-bandwidth memory.
+
+## What this means if you want to run AI locally
+
+If you are interested in local AI, start with the model and the job you want to do—not with the most expensive GPU you can find.
+
+- For small models, basic experimentation and some quantised language models, a CPU or modest GPU may be enough.
+- For larger models, more VRAM can make the difference between a model loading successfully and failing to fit.
+- For image generation, video and other demanding workloads, both compute capability and memory capacity can matter significantly.
+- For long context windows or multiple concurrent requests, memory requirements can rise.
+- Check that the software you plan to use supports your GPU and its drivers.
+
+A practical next step is to choose a specific model, read its documented hardware requirements, and compare those requirements with your system's available memory and supported software. That is more useful than buying hardware based only on gaming performance or an advertised AI figure.
+
+## The takeaway
+
+A GPU is a processor built to handle many calculations in parallel. That design made it useful for graphics, and it now makes GPUs valuable for many AI workloads that repeatedly perform matrix and vector operations.
+
+But AI performance is not just about how many calculations a chip can perform. The model and its working data must fit in memory, and the GPU must be able to move that data quickly enough to keep its processing units busy.
+
+**If you are choosing hardware for AI, check memory capacity, memory bandwidth, compute performance and software support together.** Start with the model you want to run and the task you want to perform; then choose hardware that fits those requirements.
+
+## Frequently asked questions
+
+### Does every computer have a GPU?
+
+Most modern computers have some form of GPU. It may be integrated into the processor or system-on-chip, or it may be a separate graphics card with its own memory. Capabilities vary widely.
+
+### Can a CPU run AI without a GPU?
+
+Yes. CPUs can run AI models, especially smaller or optimised ones. A GPU is useful when the workload can benefit from parallel acceleration, but it is not a requirement for every AI application.
+
+### Is VRAM the same as RAM?
+
+No. VRAM is memory dedicated to a GPU, while system RAM is used by the CPU and the rest of the computer. Some systems use shared memory architectures, but on a typical desktop with a discrete graphics card, VRAM and system RAM are separate pools.
+
+### Does more VRAM always mean a faster AI GPU?
+
+No. More VRAM can allow larger models or workloads to fit, but it does not automatically make calculations faster. Compute capability, memory bandwidth, architecture, software and the specific workload also matter.
+
+### What is the difference between a GPU and an NPU?
+
+A GPU is a parallel processor used for graphics and many general compute workloads, including AI. An NPU is a specialised AI accelerator designed for selected neural-network operations, often with an emphasis on efficient on-device processing. Capabilities and software support differ by product.
+
+---
+
+## References
+
+1. NVIDIA, [CUDA Programming Guide: Introduction](https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/introduction.html) — GPU origins, parallel processing and CPU/GPU design.
+2. NVIDIA, [GPU Performance Background User's Guide](https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/) — GPU architecture, execution and performance limitations in deep learning.
+3. NVIDIA, [CUDA Programming Guide: Programming Model](https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html) — CPU/GPU cooperation, host and device memory, and GPU execution.
+4. Intel, [GPUs for Artificial Intelligence](https://www.intel.com/content/www/us/en/learn/gpu-for-ai.html) — AI workloads, training, inference and cases where a GPU may not be necessary.
+5. Google Cloud, [Understand GPUs](https://docs.cloud.google.com/docs/compute-area/gpus) — GPU components, parallel workloads, matrix acceleration and high-bandwidth memory.
