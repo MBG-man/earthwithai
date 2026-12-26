@@ -1,0 +1,271 @@
+---
+title: "How End-to-End Encryption Works, and What It Can't Protect"
+description: "End-to-end encryption keeps messages readable only to you and the recipient. See how it works with runnable code, and what it still cannot protect."
+category: "cybersecurity"
+tags:
+  - "end-to-end-encryption"
+  - "encryption"
+  - "messaging-security"
+  - "privacy"
+  - "public-key-cryptography"
+author: "editorial-desk"
+publishedAt: 2026-12-24
+featured: false
+draft: false
+coverImage: "../../../assets/images/articles/2026/how-end-to-end-encryption-works-cover.png"
+coverImageAlt: "Two phones exchanging a sealed message through a server that holds only a locked envelope and a list of who talked to whom"
+seoTitle: "How End-to-End Encryption Works, and What It Can't Protect"
+---
+import KeyTakeaways from '../../../components/mdx/KeyTakeaways.astro';
+import Callout from '../../../components/mdx/Callout.astro';
+
+<KeyTakeaways>
+  <ul>
+    <li>End-to-end encryption means only the people in the conversation hold the keys, so the service that carries the messages cannot read them.</li>
+    <li>It works by having each device create a key pair, combining one side's private key with the other side's public key to produce a shared secret, and using that secret to lock every message.</li>
+    <li>The cryptography is rarely the weak point. The usual gaps are metadata, cloud backups, fake or swapped keys, and compromised phones or accounts.</li>
+    <li>You can close most of those gaps with a few habits: check your backup settings, verify keys with people who matter, keep devices updated and treat unexpected "support" messages as attacks.</li>
+  </ul>
+</KeyTakeaways>
+
+End-to-end encryption (E2EE) is a way of sending messages so that only the sender and the recipient can read them. Your phone locks each message with a key that the service never holds, and only the other person's device can unlock it. The company that runs the app, the network in between and anyone who breaks into the company's servers see only scrambled data.
+
+That promise is narrower than it sounds. E2EE protects the contents of a message while it travels and sits on a server. It does not hide who you talk to or when, it does not protect a phone that has been compromised, and it can be undone by an unencrypted cloud backup. This guide explains how the technique works, runs a small working example, and then goes through what end-to-end encryption can and cannot protect. It reflects information as of December 2026.
+
+<Callout type="note" title="Last verified">
+  Facts in this article were checked in December 2026. The most likely to change are backup options for specific apps (WhatsApp is rolling out its own encrypted cloud storage), Signal's verification features and the state of European policy on scanning messages.
+</Callout>
+
+## What end-to-end encryption means
+
+Most online services encrypt your data in some way, but the keys are held by different parties, and that is what separates the types.
+
+| Type | Who holds the keys | What the service can read |
+| --- | --- | --- |
+| Encryption in transit (the padlock in your browser) | You and the service, for each connection | Everything, once it arrives at the service |
+| Encryption at rest | The service | Everything it chooses to decrypt |
+| End-to-end encryption | Only the two (or more) people in the conversation | Only scrambled data and some metadata |
+
+The US standards body NIST records two definitions of the term. One, from a national security glossary, describes encrypting information at its origin and decrypting it only at its intended destination, with no decryption in between. The other, from NIST's own guidance, describes data that is encrypted while passing through a network but where routing information remains visible. The second definition is worth remembering, because that visible routing information is the root of the metadata problem we cover below.
+
+## How it works: keys, a shared secret and a lock
+
+Three ideas do almost all the work.
+
+**1. Each person has a key pair.** The private key never leaves their device. The public key can be shared with anyone. This is the same family of public-key cryptography behind passkeys, used here to agree on a secret rather than to sign in.
+
+**2. Two people can agree on a secret in public.** Using a method called Diffie-Hellman key exchange, Alice combines her private key with Bob's public key, and Bob combines his private key with Alice's public key. Mathematically, they both arrive at the same shared secret. Someone who only sees the two public keys cannot compute it.
+
+An analogy helps, though it is only an analogy. Imagine Alice and Bob each secretly choose a paint colour and publicly agree on a base colour. Each mixes their secret colour into the base and sends the mixture to the other. Each then adds their own secret colour to the mixture they received. Both end up with the same final colour, while an observer who saw only the two mixtures cannot separate them out.
+
+**3. The shared secret becomes a message key.** The secret is passed through a key-derivation function to produce a strong symmetric key. That key encrypts each message using an authenticated cipher, which both scrambles the message and detects any tampering.
+
+The server's role is limited to storing public keys and passing along locked messages.
+
+### A working example
+
+The Python code below does exactly that, using the standard `cryptography` package (`pip install cryptography`). It uses X25519 for key agreement and ChaCha20-Poly1305 for encryption, the same families of algorithms used by modern messengers. The server class stores public keys and relays messages, and it keeps a log of what it can observe.
+
+```python
+import os, hashlib
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
+from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+
+RAW = dict(encoding=serialization.Encoding.Raw, format=serialization.PublicFormat.Raw)
+
+def new_user():
+    private = X25519PrivateKey.generate()                  # never leaves the device
+    return private, private.public_key().public_bytes(**RAW)   # public half goes to the server
+
+def shared_key(my_private, their_public_bytes):
+    secret = my_private.exchange(X25519PublicKey.from_public_bytes(their_public_bytes))
+    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=b"demo-e2ee-v1").derive(secret)
+
+def encrypt(key, text):
+    nonce = os.urandom(12)
+    return nonce + ChaCha20Poly1305(key).encrypt(nonce, text.encode(), None)
+
+def decrypt(key, blob):
+    return ChaCha20Poly1305(key).decrypt(blob[:12], blob[12:], None).decode()
+
+class Server:
+    """Stores public keys and relays messages. It never holds a private key."""
+    def __init__(self):
+        self.directory, self.log = {}, []
+    def register(self, name, public_bytes):
+        self.directory[name] = public_bytes
+    def get_key(self, name):
+        return self.directory[name]
+    def relay(self, sender, recipient, blob):
+        self.log.append((sender, recipient, len(blob)))     # metadata the server can see
+        return blob
+
+alice_priv, alice_pub = new_user()
+bob_priv, bob_pub = new_user()
+server = Server()
+server.register("alice", alice_pub)
+server.register("bob", bob_pub)
+
+# Alice writes to Bob
+key_a = shared_key(alice_priv, server.get_key("bob"))
+blob = server.relay("alice", "bob", encrypt(key_a, "Meet at 6pm. Bring the documents."))
+
+# Bob reads it
+key_b = shared_key(bob_priv, server.get_key("alice"))
+print("Bob reads:", decrypt(key_b, blob))
+print("Both sides derived the same key:", key_a == key_b)
+print("Server stored:", blob[:12].hex(), "... (", len(blob), "bytes of ciphertext )")
+print("Server's metadata log:", server.log)
+
+# A change of even one bit is detected
+tampered = bytearray(blob); tampered[20] ^= 1
+try:
+    decrypt(key_b, bytes(tampered))
+except InvalidTag:
+    print("Tampered message rejected: authentication failed")
+```
+
+When we ran it, Bob read the message, both sides had derived the same key, and the server held only 61 bytes of unreadable data. Flipping a single bit made decryption fail. The metadata log is the part to notice: the server never saw the words, but it did record that Alice sent Bob a message of a certain size.
+
+<Callout type="note" title="What this demo leaves out">
+  This is a teaching sketch, not a secure messenger. It uses one long-lived key per person, so it has no forward secrecy (explained next). It has no prekeys, no key rotation, no replay protection, no padding and no protection for groups. Never use it to protect real data.
+</Callout>
+
+## Why real apps do much more: ratchets and forward secrecy
+
+If an attacker steals your keys one day, you would like your past messages to stay safe. This property is called **forward secrecy**. In the simple demo above, one stolen private key would unlock every message ever sent with it.
+
+The Signal Protocol, which Signal built and which other apps use or have adopted, solves this with a mechanism called the Double Ratchet. According to its specification, the two parties derive new keys for every message, in a way that means earlier keys cannot be calculated from later ones. It also mixes in fresh Diffie-Hellman exchanges so that security recovers after a temporary compromise. Because every message has its own key, which can be deleted after use, stealing a device today does not reveal conversations that were sent and deleted yesterday.
+
+The opening handshake has evolved as well. Signal's original design used a protocol called X3DH, which lets Alice start an encrypted chat with Bob even when Bob is offline, by using "prekeys" he has uploaded in advance. In 2023, Signal upgraded it to PQXDH, which combines the classic X25519 exchange with a post-quantum key mechanism, so that the secret agreed at the start of a chat stays protected even against a future quantum computer. Signal's specification notes that the authentication step still relies on classical cryptography in the current revision. Signal's own post notes that experts disagree about when such computers might arrive, ranging from a few years to never.
+
+## The weak point: knowing you have the right key
+
+In our demo, Alice asks the server for Bob's public key. What if the server lies?
+
+That is the classic **man-in-the-middle** attack. A malicious or compromised server hands Alice a key that belongs to an interceptor. Alice encrypts to that key, the interceptor decrypts, reads, re-encrypts to Bob's real key and forwards it. Everything is still end-to-end encrypted, but one of the "ends" is the wrong person.
+
+The code below continues the example. It adds a compromised server, an interceptor called Mallory, and a **safety number**: a short fingerprint that each person computes from the same two public keys.
+
+```python
+def safety_number(my_pub, their_pub):
+    """Both people compute this from the same two public keys, so it should match."""
+    digest = hashlib.sha256(b"".join(sorted([my_pub, their_pub]))).digest()
+    digits = str(int.from_bytes(digest, "big"))[:20]
+    return " ".join(digits[i:i + 5] for i in range(0, 20, 5))
+
+print("\n--- Honest server ---")
+print("Alice sees:", safety_number(alice_pub, server.get_key("bob")))
+print("Bob sees:  ", safety_number(bob_pub, server.get_key("alice")))
+
+# A compromised server hands out the interceptor's key instead of the real ones
+mallory_priv, mallory_pub = new_user()
+
+class EvilServer(Server):
+    def get_key(self, name):
+        return mallory_pub
+
+evil = EvilServer()
+evil.register("alice", alice_pub)
+evil.register("bob", bob_pub)
+
+key_a = shared_key(alice_priv, evil.get_key("bob"))        # Alice thinks this is Bob's key
+blob = evil.relay("alice", "bob", encrypt(key_a, "The transfer code is 4471."))
+
+stolen = decrypt(shared_key(mallory_priv, alice_pub), blob)  # Mallory reads it...
+forwarded = evil.relay("alice", "bob",
+                       encrypt(shared_key(mallory_priv, bob_pub), stolen))  # ...and passes it on
+
+print("\n--- Compromised server ---")
+print("Bob reads: ", decrypt(shared_key(bob_priv, evil.get_key("alice")), forwarded))
+print("Mallory read it too:", stolen)
+a_number = safety_number(alice_pub, evil.get_key("bob"))
+b_number = safety_number(bob_pub, evil.get_key("alice"))
+print("Alice sees:", a_number)
+print("Bob sees:  ", b_number)
+print("Numbers match:", a_number == b_number)
+```
+
+Running it showed the point clearly. With the honest server, Alice and Bob saw the same four groups of digits. With the compromised server, Bob received the message and nothing looked wrong, yet Mallory had read it too, and the two safety numbers did not match. (The digits are different every run because the keys are random, but the match or mismatch always follows the same pattern.)
+
+Real apps use this idea. Signal calls its fingerprint a safety number, and you can compare it by scanning a QR code or reading it out in person or over another channel. In August 2026, Signal added **Automatic Key Verification**, which uses a public, auditable log of key changes, called key transparency, with Cloudflare and Trail of Bits acting as independent auditors. Tapping "Verify automatically" shows an "Encryption verified" tick when a contact's key matches what the log expects, without needing to meet in person. It has limits, and Signal states them plainly: it works only when Signal has the contact's phone number, it can be switched off, and it does not verify who the person really is. Someone can still pretend to be someone else.
+
+## What end-to-end encryption cannot protect
+
+Here is the honest list. For each item, the weakness is outside the cryptography, which is why it survives even when the encryption is flawless.
+
+| Threat | Does E2EE help? | What to do |
+| --- | --- | --- |
+| Metadata: who, when, how often, how big | No. Routing information must stay visible for delivery | Choose services that collect little, and read their privacy statements |
+| Cloud backups | Only if the backup itself is end-to-end encrypted | Turn on encrypted backups, or switch backups off |
+| A fake or swapped key | Partly. Verification catches it | Compare safety numbers for sensitive contacts |
+| Malware or spyware on a device | No. It reads messages after decryption | Keep software updated, avoid suspicious links and apps |
+| Account takeover by phishing | No. The attacker becomes a legitimate endpoint | Treat "support" requests as suspicious, review linked devices |
+| The person you are talking to | No. They can screenshot, forward or be pressured | Share only what you would trust that person with |
+| Laws and policies about scanning | Not directly | Follow the debate and check current rules where you live |
+
+### Metadata
+
+Metadata is data about the message, not its content: who sent it, to whom, when, how often, from which network address, on which device, in what size. A delivery service needs some of it to work. Even NIST's definition acknowledges that routing information stays visible.
+
+How much a service keeps varies enormously. After a US grand jury subpoena in 2026, Signal published its response, which said it could supply only an account creation time and the date of a user's last connection, because it holds almost nothing else. Other services may retain much more about whom you contact and when, and that data can reveal a great deal about your life without a single message being read. When the US cyber agency CISA advised targeted individuals to use end-to-end encrypted apps, it also told them to evaluate how much metadata an app and its services collect and store.
+
+### Backups
+
+This is the gap most people miss. If your chat history is backed up to a cloud account in a form the provider can read, the end-to-end encryption protected the journey and then the data was copied somewhere less protected.
+
+The details differ by service, so check your own settings.
+
+- **Apple.** With standard data protection, Apple's own documentation says the keys to your iCloud Backup are held in Apple data centres, and a backup includes a copy of the key for Messages in iCloud so Apple can help you recover your data. With the optional Advanced Data Protection, the backup and that key are end-to-end encrypted. Apple also states that if recovery methods fail, it cannot help you recover end-to-end encrypted data.
+- **WhatsApp.** End-to-end encrypted backups are optional on Google Drive and iCloud and can be protected with a password, a 64-digit key or, since late 2025, a passkey. WhatsApp's help page warns that you cannot restore the backup without that password, key or passkey. WhatsApp has also begun rolling out its own cloud storage for backups, which its help page says are always end-to-end encrypted. Reports say the rollout was gradual as of November 2026, so the option may not have reached your phone yet.
+
+The trade-off is real. Backups you alone can unlock are safer, but if you lose the key, nobody can rescue the data for you.
+
+### Compromised devices and accounts
+
+End-to-end encryption protects messages between devices. It cannot protect a device where an attacker is already running code, because the message is readable on the screen and in memory. It also cannot protect an account that has been taken over. Authorities in the US, Germany and the Netherlands have warned about attackers, attributed to Russian state-sponsored groups, who sent fake "Signal Support" alerts to prominent people and tricked them into linking an attacker's device to their account. The messages were still encrypted. The attacker had simply become one of the intended recipients.
+
+### Policy and law
+
+Governments sometimes propose scanning messages on the device before they are encrypted, which would take place at the "end" itself. Child-protection officials argue that such measures are needed to detect abuse, while security researchers and privacy groups argue that scanning on the device undermines the guarantee that only the conversation's participants can see the content. In the European Union, talks on a permanent child-protection regulation ended on 8 December 2026 without agreement, according to press reports, and an interim regime that permits voluntary scanning but excludes end-to-end encrypted messages is reported to run until April 2028. This is a fast-moving area, so check current law and official sources for your country.
+
+## What you can do about it
+
+1. **Use an app that is end-to-end encrypted by default** for sensitive conversations, and check whether group chats and calls are covered as well.
+2. **Decide about backups on purpose.** Turn on encrypted backups where available, store the key somewhere safe, or turn cloud backups off.
+3. **Verify keys with people who matter.** Compare safety numbers or use automatic verification, and pay attention when a contact's key changes.
+4. **Protect the device and the account.** Install updates, use a strong screen lock, and use phishing-resistant sign-in where offered.
+5. **Review linked devices** regularly and remove any you do not recognise.
+6. **Treat unexpected "support" messages as attacks,** even inside an encrypted app.
+7. **Think about metadata.** Prefer services that collect less, and remember that encryption does not hide the fact that you communicated.
+
+<Callout type="security" title="A message being encrypted does not make the sender trustworthy">
+  Scammers use encrypted apps too. If someone claiming to be your bank, an app's support team or a colleague asks you to link a device, share a code or click a link, verify through a separate channel before acting.
+</Callout>
+
+## Summary
+
+End-to-end encryption works because the keys live only on the devices at each end of a conversation, and the service in the middle handles locked data it cannot open. Its strength is real, but it is limited to the message content in transit and at rest on servers. Metadata, backups, swapped keys, compromised phones and stolen accounts all sit outside it.
+
+The most useful next step is to check one thing on your own phone today: where your chat backups go, and whether they are protected with a key only you hold.
+
+## Frequently Asked Questions
+
+### Are group chats and calls end-to-end encrypted too?
+
+In the major private messengers, yes. Signal states that its messages, calls, groups and contacts are end-to-end encrypted, and WhatsApp says its end-to-end encryption covers messages, media, voice messages and video calls. Always check the app's own documentation, because some services encrypt one-to-one chats by default but treat groups, channels or calls differently.
+
+### Is email end-to-end encrypted?
+
+Ordinary email is not. Apple's documentation states that iCloud Mail does not use end-to-end encryption because it has to interoperate with the global email system, and it offers optional S/MIME for message encryption instead. SMS text messages are also not end-to-end encrypted, which is why CISA advises highly targeted individuals to move to an encrypted messaging app.
+
+### Will quantum computers break end-to-end encryption?
+
+A large enough quantum computer would threaten the public-key methods used for key agreement today. That is why Signal added PQXDH in 2023, which protects the key agreement for new sessions against a future quantum attacker by combining a classical and a post-quantum method. Experts disagree about the timeline, but the risk of recorded conversations being unlocked years later is the reason designers are moving early.
+
+### How can I tell whether a service really uses end-to-end encryption?
+
+Look for four things: a clear statement of who holds the keys, a published technical specification, independent security audits and an open-source client that others can inspect. Also check backups, because a service can encrypt messages end to end while storing readable copies elsewhere. Be cautious of the word "encrypted" used on its own, since it can describe encryption in transit that the provider can undo.

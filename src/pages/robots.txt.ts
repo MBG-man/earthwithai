@@ -4,7 +4,7 @@ import { SITE_CONFIG } from '../config/site';
 export const GET: APIRoute = ({ site }) => {
   const siteBase = (site?.toString() ?? SITE_CONFIG.url).replace(/\/$/, '');
   const isPreviewBranch =
-    (import.meta.env.CF_PAGES_BRANCH && import.meta.env.CF_PAGES_BRANCH !== 'main') ||
+    (import.meta.env.CF_PAGES_BRANCH && import.meta.env.CF_PAGES_BRANCH !== 'master') ||
     import.meta.env.SITE_ENV === 'preview';
 
   const body = isPreviewBranch
