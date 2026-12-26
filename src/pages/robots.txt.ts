@@ -3,9 +3,11 @@ import { SITE_CONFIG } from '../config/site';
 
 export const GET: APIRoute = ({ site }) => {
   const siteBase = (site?.toString() ?? SITE_CONFIG.url).replace(/\/$/, '');
+  // Cloudflare Pages uses `master` as this site's production branch. Keep the
+  // production domain indexable even if a stale SITE_ENV=preview variable is
+  // still present in the Pages project settings.
   const isPreviewBranch =
-    (import.meta.env.CF_PAGES_BRANCH && import.meta.env.CF_PAGES_BRANCH !== 'master') ||
-    import.meta.env.SITE_ENV === 'preview';
+    Boolean(import.meta.env.CF_PAGES_BRANCH) && import.meta.env.CF_PAGES_BRANCH !== 'master';
 
   const body = isPreviewBranch
     ? ['User-agent: *', 'Disallow: /'].join('\n')
