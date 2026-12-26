@@ -14,8 +14,17 @@ export async function getStaticPaths() {
 const { article, allArticles } = Astro.props;
 const { Content, headings } = await render(article.entry);
 const relatedArticles = getRelatedArticles(article, allArticles, 3);
+const articleIndex = allArticles.findIndex((item) => item.slug === article.slug);
+const newerArticle = articleIndex > 0 ? allArticles[articleIndex - 1] : undefined;
+const olderArticle = articleIndex >= 0 ? allArticles[articleIndex + 1] : undefined;
 ---
 
-<ArticleLayout article={article} headings={headings} relatedArticles={relatedArticles}>
+<ArticleLayout
+  article={article}
+  headings={headings}
+  relatedArticles={relatedArticles}
+  newerArticle={newerArticle}
+  olderArticle={olderArticle}
+>
   <Content />
 </ArticleLayout>

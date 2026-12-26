@@ -16,9 +16,11 @@ interface Props {
   article: EnrichedArticle;
   headings: MarkdownHeading[];
   relatedArticles: EnrichedArticle[];
+  newerArticle?: EnrichedArticle;
+  olderArticle?: EnrichedArticle;
 }
 
-const { article, headings, relatedArticles } = Astro.props;
+const { article, headings, relatedArticles, newerArticle, olderArticle } = Astro.props;
 const { entry, category, author, readingTime, normalizedTags, url } = article;
 const {
   title,
@@ -189,6 +191,40 @@ const authorInitials = author.data.name
       </div>
     </div>
   </article>
+
+  {(newerArticle || olderArticle) && (
+    <nav
+      class="border-hairline editorial-container border-y py-7 lg:py-9"
+      aria-label="Article navigation"
+    >
+      <div class="mx-auto grid max-w-[1080px] grid-cols-1 gap-5 sm:grid-cols-2">
+        {olderArticle ? (
+          <a
+            href={olderArticle.url}
+            class="group border-hairline bg-subtle rounded-xs border p-4 no-underline transition-colors hover:border-accent sm:pr-8"
+          >
+            <span class="eyebrow text-ink-muted">Older article</span>
+            <span class="text-ink group-hover:text-accent mt-2 block font-serif-display text-lg leading-tight transition-colors">
+              {olderArticle.entry.data.title}
+            </span>
+          </a>
+        ) : (
+          <div class="hidden sm:block" />
+        )}
+        {newerArticle && (
+          <a
+            href={newerArticle.url}
+            class="group border-hairline bg-subtle rounded-xs border p-4 text-left no-underline transition-colors hover:border-accent sm:pl-8 sm:text-right"
+          >
+            <span class="eyebrow text-ink-muted">Newer article</span>
+            <span class="text-ink group-hover:text-accent mt-2 block font-serif-display text-lg leading-tight transition-colors">
+              {newerArticle.entry.data.title}
+            </span>
+          </a>
+        )}
+      </div>
+    </nav>
+  )}
 
   <NewsletterBanner id="article-newsletter" compact />
 

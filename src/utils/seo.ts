@@ -28,12 +28,14 @@ export function buildWebsiteJsonLd(): Record<string, unknown> {
           '@type': 'ImageObject',
           url: `${SITE_CONFIG.url}/og-default.png`,
         },
+        sameAs: Object.values(SITE_CONFIG.social).filter(Boolean),
       },
       {
         '@type': 'WebSite',
         '@id': `${SITE_CONFIG.url}/#website`,
         url: SITE_CONFIG.url,
         name: SITE_CONFIG.name,
+        inLanguage: SITE_CONFIG.language,
         publisher: { '@id': `${SITE_CONFIG.url}/#organization` },
         potentialAction: {
           '@type': 'SearchAction',
@@ -90,6 +92,9 @@ export function buildArticleJsonLd(
     articleSection: article.category.data.name,
     keywords: article.normalizedTags.map((t) => t.label).join(', '),
     image: [resolveCanonicalUrl(imageUrl)],
+    inLanguage: SITE_CONFIG.language,
+    isAccessibleForFree: true,
+    wordCount: article.entry.body?.split(/\s+/).filter(Boolean).length,
     author: {
       '@type': 'Person',
       name: article.author.data.name,

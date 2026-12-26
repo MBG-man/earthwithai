@@ -19,7 +19,11 @@ export default defineConfig({
     sitemap({
       filter: (page) => {
         const pathname = new URL(page).pathname;
-        if (pathname === '/404/' || pathname === '/404.html' || pathname === '/search/') {
+        if (
+          pathname === '/404/' ||
+          pathname === '/404.html' ||
+          pathname === '/search/'
+        ) {
           return false;
         }
         return !excludedTagPaths.has(pathname) && !excludedArticlePaths.has(pathname);
