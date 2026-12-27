@@ -11,6 +11,7 @@ export interface SiteConfig {
   };
   analytics: {
     gaMeasurementId: string | undefined;
+    googleTagManagerId: string | undefined;
   };
   newsletter: {
     title: string;
@@ -40,6 +41,7 @@ export const SITE_CONFIG: SiteConfig = {
   },
   analytics: {
     gaMeasurementId: import.meta.env.PUBLIC_GA_MEASUREMENT_ID,
+    googleTagManagerId: 'GTM-5RNN8KFR',
   },
   newsletter: {
     title: 'The Weekly Systems Brief',

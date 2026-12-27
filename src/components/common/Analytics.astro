@@ -2,12 +2,32 @@
 import { SITE_CONFIG } from '../../config/site';
 
 const measurementId = SITE_CONFIG.analytics.gaMeasurementId;
+const googleTagManagerId = SITE_CONFIG.analytics.googleTagManagerId;
 const isProd = import.meta.env.PROD;
-const shouldLoad = Boolean(isProd && measurementId);
+const shouldLoadTagManager = Boolean(isProd && googleTagManagerId);
+const shouldLoadGa4 = Boolean(isProd && measurementId && !googleTagManagerId);
 ---
 
 {
-  shouldLoad && (
+  shouldLoadTagManager && (
+    <script
+      is:inline
+      define:vars={{ googleTagManagerId }}
+    >
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+      const firstScript = document.getElementsByTagName('script')[0];
+      const tagManagerScript = document.createElement('script');
+      tagManagerScript.async = true;
+      tagManagerScript.src =
+        `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(googleTagManagerId)}`;
+      firstScript.parentNode?.insertBefore(tagManagerScript, firstScript);
+    </script>
+  )
+}
+
+{
+  shouldLoadGa4 && (
     <script
       is:inline
       define:vars={{ measurementId }}
