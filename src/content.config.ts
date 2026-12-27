@@ -23,6 +23,14 @@ const authors = defineCollection({
       role: z.string().min(2).max(80),
       bio: z.string().min(15).max(320),
       avatar: image().optional(),
+      social: z
+        .object({
+          x: z.url().optional(),
+          github: z.url().optional(),
+          linkedin: z.url().optional(),
+          website: z.url().optional(),
+        })
+        .default({}),
       isSampleProfile: z.boolean().default(false),
     }),
 });
