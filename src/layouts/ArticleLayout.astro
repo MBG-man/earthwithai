@@ -72,6 +72,7 @@ const authorInitials = author.data.name
   modifiedTime={(updatedAt ?? publishedAt).toISOString()}
   section={category.data.name}
   tags={normalizedTags.map((t) => t.label)}
+  author={author.data.name}
   structuredData={structuredData}
   showTopicRail={false}
 >

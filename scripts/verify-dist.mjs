@@ -156,8 +156,22 @@ for (const filePath of htmlFiles) {
     });
     if (articleSchema && canonMatch) {
       assert(
+        articleSchema['@context'] === 'https://schema.org',
+        `${relFile}: Article JSON-LD has an invalid @context`,
+        errors
+      );
+      assert(
         articleSchema.url === canonMatch[1],
         `${relFile}: Article JSON-LD URL does not match canonical URL`,
+        errors
+      );
+      for (const field of ['headline', 'description', 'datePublished', 'dateModified', 'image']) {
+        assert(Boolean(articleSchema[field]), `${relFile}: Article JSON-LD is missing ${field}`, errors);
+      }
+      assert(
+        articleSchema.mainEntityOfPage?.['@type'] === 'WebPage' &&
+          articleSchema.mainEntityOfPage?.['@id'] === canonMatch[1],
+        `${relFile}: Article JSON-LD mainEntityOfPage does not match canonical URL`,
         errors
       );
       assert(
@@ -171,6 +185,30 @@ for (const filePath of htmlFiles) {
         errors
       );
     }
+
+    const breadcrumbSchema = schemas.find((schema) => schema['@type'] === 'BreadcrumbList');
+    assert(
+      Boolean(breadcrumbSchema?.itemListElement?.length),
+      `${relFile}: BreadcrumbList has no items`,
+      errors
+    );
+    breadcrumbSchema?.itemListElement?.forEach((item, index) => {
+      assert(
+        item['@type'] === 'ListItem' && item.position === index + 1 && Boolean(item.name),
+        `${relFile}: invalid BreadcrumbList item at position ${index + 1}`,
+        errors
+      );
+    });
+
+    const currentArticlePath = `/${relFile.replace(/\/index\.html$/, '')}/`;
+    const articleLinks = Array.from(html.matchAll(/href="(\/articles\/[^"#?]*)"/g))
+      .map((match) => match[1])
+      .filter((href) => href !== currentArticlePath);
+    assert(
+      new Set(articleLinks).size >= 3,
+      `${relFile}: expected at least 3 internal links to other articles`,
+      errors
+    );
   }
   if (relFile === 'index.html') {
     assert(

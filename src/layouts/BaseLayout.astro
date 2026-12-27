@@ -22,6 +22,7 @@ interface Props {
   modifiedTime?: string;
   section?: string;
   tags?: string[];
+  author?: string;
   structuredData?: Array<Record<string, unknown>>;
   showTopicRail?: boolean;
 }
@@ -42,6 +43,7 @@ const {
   modifiedTime,
   section,
   tags,
+  author,
   structuredData,
   showTopicRail = true,
 } = Astro.props;
@@ -67,6 +69,7 @@ const {
       modifiedTime={modifiedTime}
       section={section}
       tags={tags}
+      author={author}
       structuredData={structuredData}
     />
     <Analytics />

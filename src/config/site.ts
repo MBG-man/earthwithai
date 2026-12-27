@@ -7,9 +7,7 @@ export interface SiteConfig {
   language: string;
   contact: {
     editorial: string;
-    corrections: string;
-    security: string;
-    partnerships: string;
+    general: string;
   };
   analytics: {
     gaMeasurementId: string | undefined;
@@ -38,9 +36,7 @@ export const SITE_CONFIG: SiteConfig = {
   language: 'en',
   contact: {
     editorial: 'editorial@earthwithai.com',
-    corrections: 'corrections@earthwithai.com',
-    security: 'security@earthwithai.com',
-    partnerships: 'partnerships@earthwithai.com',
+    general: 'contact@earthwithai.com',
   },
   analytics: {
     gaMeasurementId: import.meta.env.PUBLIC_GA_MEASUREMENT_ID,

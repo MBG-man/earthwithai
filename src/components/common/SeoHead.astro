@@ -18,6 +18,7 @@ interface Props {
   modifiedTime?: string;
   section?: string;
   tags?: string[];
+  author?: string;
   structuredData?: Array<Record<string, unknown>>;
 }
 
@@ -37,6 +38,7 @@ const {
   modifiedTime,
   section,
   tags = [],
+  author,
   structuredData = [],
 } = Astro.props;
 
@@ -48,7 +50,7 @@ const fullTitle = title === SITE_CONFIG.name ? title : `${title} — ${SITE_CONF
 
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
-<meta name="author" content={SITE_CONFIG.name} />
+<meta name="author" content={author ?? SITE_CONFIG.name} />
 <meta name="robots" content={robotsContent} />
 <link rel="canonical" href={canonicalUrl} />
 {prevUrl && <link rel="prev" href={resolveCanonicalUrl(prevUrl, Astro.site?.toString())} />}
@@ -73,7 +75,7 @@ const fullTitle = title === SITE_CONFIG.name ? title : `${title} — ${SITE_CONF
   <meta property="article:modified_time" content={modifiedTime} />
 )}
 {ogType === 'article' && section && <meta property="article:section" content={section} />}
-{ogType === 'article' && <meta property="article:author" content={SITE_CONFIG.name} />}
+{ogType === 'article' && <meta property="article:author" content={author ?? SITE_CONFIG.name} />}
 {ogType === 'article' && tags.map((tag) => <meta property="article:tag" content={tag} />)}
 
 <meta name="twitter:card" content="summary_large_image" />
