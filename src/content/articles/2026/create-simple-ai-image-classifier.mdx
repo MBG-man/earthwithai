@@ -1,0 +1,373 @@
+---
+title: "Create a Simple AI-Powered Image Classifier with Python"
+description: "Build a beginner-friendly image classifier with Python and TensorFlow. Prepare labelled images, train with transfer learning, and test predictions."
+category: "tutorials-and-guides"
+tags: ["artificial intelligence", "machine learning", "Python", "TensorFlow", "image classification"]
+author: "editorial-desk"
+publishedAt: 2026-12-29
+featured: false
+draft: false
+coverImage: "../../../assets/images/articles/2026/create-ai-image-classifier-cover.png"
+coverImageAlt: "A visual workflow showing labelled images entering an AI model and emerging with predicted categories."
+seoTitle: "Build an Image Classifier with Python and TensorFlow"
+---
+
+import KeyTakeaways from '../../../components/mdx/KeyTakeaways.astro';
+import Callout from '../../../components/mdx/Callout.astro';
+
+# Create a Simple AI-Powered Image Classifier
+
+An image classifier is an AI system that analyses a picture and estimates which category it belongs to. It can distinguish cats from dogs, identify types of flowers, or sort recyclable materials.
+
+In this tutorial, you will build a simple two-category classifier using Python, TensorFlow and a pre-trained vision model. You will prepare labelled images, train the model, evaluate it on images it has not seen, and make a prediction on a new picture.
+
+We will use cats and dogs as the example. You can replace them with your own categories once the project works.
+
+<Callout type="note">
+This is a learning project, not a production-grade recognition system. Its results depend on the quality, variety and representativeness of your images.
+</Callout>
+
+<KeyTakeaways items={["An image classifier learns patterns that help it assign images to categories.","Clean, balanced and varied images are essential for useful predictions.","Transfer learning reuses visual features learned by a model trained on a much larger dataset.","A prediction is an estimate, not proof that the model is correct."]} />
+
+## What you will build
+
+Your project will:
+
+- Read labelled images from folders.
+- Reuse MobileNetV2, a model pre-trained on ImageNet.
+- Train a new classification layer for your categories.
+- Evaluate the result on a separate test set.
+- Predict the category of a new image.
+
+## How image classification works
+
+A digital image is made of pixels. A vision model processes those pixel values and learns visual patterns that help distinguish categories. It may learn to respond to edges and textures in early layers, then combine those signals into more complex visual features.
+
+The model produces a score for each category. For example, it might return 0.91 for cat and 0.09 for dog. The highest score becomes the predicted label. These scores are not guarantees, and they are not necessarily perfectly calibrated probabilities.
+
+## Step 1: Set up Python
+
+Use Python 3.10, 3.11 or 3.12 in a virtual environment. TensorFlow's supported Python versions can change, so check its installation guide if you use a newer release.
+
+```bash
+mkdir image-classifier
+cd image-classifier
+python -m venv .venv
+```
+
+Activate the environment.
+
+**Windows PowerShell:**
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+**macOS or Linux:**
+
+```bash
+source .venv/bin/activate
+```
+
+Install the required libraries:
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install tensorflow pillow
+```
+
+Check the installation:
+
+```bash
+python -c "import tensorflow as tf; print(tf.__version__)"
+```
+
+The first training run downloads MobileNetV2's pre-trained weights, so you need an internet connection for that initial download.
+
+## Step 2: Prepare your image dataset
+
+Create this structure inside the project:
+
+```text
+image-classifier/
+├── images/
+│   ├── train/
+│   │   ├── cats/
+│   │   └── dogs/
+│   ├── validation/
+│   │   ├── cats/
+│   │   └── dogs/
+│   └── test/
+│       ├── cats/
+│       └── dogs/
+├── train.py
+└── predict.py
+```
+
+Put each image in the folder matching its label. A cat photograph goes in `cats`; a dog photograph goes in `dogs`.
+
+Start with a few dozen images per category to confirm the workflow works, then collect more varied examples. Include different backgrounds, lighting, angles, distances and subjects. There is no universal image count that guarantees a good classifier.
+
+Keep the splits separate:
+
+- **Training images** teach the model.
+- **Validation images** help monitor performance during development.
+- **Test images** provide a final check on examples not used during training or model selection.
+
+Avoid placing near-identical copies of a photograph in different splits. That can make evaluation look better than real-world performance.
+
+<Callout type="warning">
+Use images you have permission to use. Do not collect or label private images without consent. Avoid datasets containing personal or sensitive information unless you have a clear lawful basis and appropriate safeguards.
+</Callout>
+
+## Step 3: Train the classifier
+
+Create a file named `train.py`:
+
+```python
+import json
+from pathlib import Path
+
+import tensorflow as tf
+
+IMAGE_SIZE = (160, 160)
+BATCH_SIZE = 16
+EPOCHS = 8
+DATA_DIR = Path("images")
+
+def load_dataset(split, shuffle):
+    return tf.keras.utils.image_dataset_from_directory(
+        DATA_DIR / split,
+        image_size=IMAGE_SIZE,
+        batch_size=BATCH_SIZE,
+        label_mode="int",
+        shuffle=shuffle,
+        seed=42,
+    )
+
+train_ds = load_dataset("train", shuffle=True)
+validation_ds = load_dataset("validation", shuffle=False)
+test_ds = load_dataset("test", shuffle=False)
+
+class_names = train_ds.class_names
+if len(class_names) < 2:
+    raise ValueError("Add at least two category folders.")
+
+Path("class_names.json").write_text(
+    json.dumps(class_names, indent=2),
+    encoding="utf-8",
+)
+
+AUTOTUNE = tf.data.AUTOTUNE
+train_ds = train_ds.prefetch(AUTOTUNE)
+validation_ds = validation_ds.prefetch(AUTOTUNE)
+test_ds = test_ds.prefetch(AUTOTUNE)
+
+# MobileNetV2 expects pixel values scaled to [-1, 1].
+preprocess = tf.keras.layers.Rescaling(
+    scale=1.0 / 127.5,
+    offset=-1,
+)
+
+base_model = tf.keras.applications.MobileNetV2(
+    input_shape=IMAGE_SIZE + (3,),
+    include_top=False,
+    weights="imagenet",
+)
+base_model.trainable = False
+
+inputs = tf.keras.Input(shape=IMAGE_SIZE + (3,))
+x = preprocess(inputs)
+x = base_model(x, training=False)
+x = tf.keras.layers.GlobalAveragePooling2D()(x)
+x = tf.keras.layers.Dropout(0.2)(x)
+outputs = tf.keras.layers.Dense(
+    len(class_names),
+    activation="softmax",
+)(x)
+
+model = tf.keras.Model(inputs, outputs)
+model.compile(
+    optimizer=tf.keras.optimizers.Adam(learning_rate=0.001),
+    loss="sparse_categorical_crossentropy",
+    metrics=["accuracy"],
+)
+
+model.summary()
+model.fit(
+    train_ds,
+    validation_data=validation_ds,
+    epochs=EPOCHS,
+)
+
+test_loss, test_accuracy = model.evaluate(test_ds)
+print(f"Test accuracy: {test_accuracy:.2%}")
+
+model.save("image_classifier.keras")
+print("Saved model and class_names.json")
+```
+
+Run it:
+
+```bash
+python train.py
+```
+
+TensorFlow displays training progress for each epoch. An epoch is one pass through the training dataset. The final test accuracy is calculated using the separate test folder.
+
+Training time depends on your computer, image count and available hardware. This small experiment can run on a CPU, although it may take longer than on supported GPU hardware.
+
+## Step 4: Understand transfer learning
+
+The example uses **transfer learning**. MobileNetV2 has already learned general visual features from ImageNet. Instead of training every layer from random weights, we keep that pre-trained feature extractor frozen and train a new classification layer for our categories.
+
+Important parts of the script:
+
+- `include_top=False` removes the original ImageNet classification head.
+- `base_model.trainable = False` keeps the pre-trained weights fixed.
+- `GlobalAveragePooling2D` condenses the feature maps into a vector.
+- `Dense` creates output scores for your categories.
+- `softmax` turns the outputs into scores that sum to 1 across the classes.
+
+This approach is practical for a small learning dataset, but it does not remove the need for representative images. The model can still fail when your task differs significantly from the visual patterns it learned before.
+
+## Step 5: Predict a new image
+
+Create `predict.py`:
+
+```python
+import json
+import sys
+
+import tensorflow as tf
+
+IMAGE_SIZE = (160, 160)
+
+def predict_image(image_path):
+    model = tf.keras.models.load_model("image_classifier.keras")
+
+    with open("class_names.json", "r", encoding="utf-8") as file:
+        class_names = json.load(file)
+
+    image = tf.keras.utils.load_img(
+        image_path,
+        target_size=IMAGE_SIZE,
+    )
+    image_array = tf.keras.utils.img_to_array(image)
+    image_array = tf.expand_dims(image_array, axis=0)
+
+    scores = model.predict(image_array, verbose=0)[0]
+    best_index = int(tf.argmax(scores))
+
+    print(f"Prediction: {class_names[best_index]}")
+    print(f"Model score: {scores[best_index]:.2%}")
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        print("Usage: python predict.py path/to/image.jpg")
+        raise SystemExit(1)
+
+    predict_image(sys.argv[1])
+```
+
+Run it with a picture that was not included in your training, validation or test folders:
+
+```bash
+python predict.py path/to/your-image.jpg
+```
+
+Example output:
+
+```text
+Prediction: cats
+Model score: 93.42%
+```
+
+This is an illustration of the output format, not a result from a model trained for this article. Your result will depend on your own dataset and training run.
+
+## Step 6: Evaluate the predictions honestly
+
+A high prediction score does not automatically mean the model is reliable. Test it with varied images and look for patterns in its mistakes.
+
+Ask:
+
+- Does it work in different lighting?
+- Does it recognise the subject when the background changes?
+- Does it confuse similar-looking objects?
+- Does performance drop on images from another camera or source?
+- Are there far fewer examples of one category?
+
+Accuracy is the fraction of test images classified correctly. It can hide problems when classes are imbalanced. For example, if 90% of the test images are cats, a model that always predicts "cat" could reach 90% accuracy while failing to recognise dogs. A confusion matrix and per-class precision and recall provide a more informative picture.
+
+Use validation results while developing. Keep the test set for a final evaluation rather than repeatedly adjusting the model against it.
+
+## Step 7: Try your own categories
+
+Once the cats-versus-dogs example works, replace the folders with categories relevant to a project you care about:
+
+```text
+images/
+├── train/
+│   ├── plastic/
+│   ├── paper/
+│   └── metal/
+├── validation/
+│   ├── plastic/
+│   ├── paper/
+│   └── metal/
+└── test/
+    ├── plastic/
+    ├── paper/
+    └── metal/
+```
+
+The script reads class names from the folder names, so it supports more than two categories. Make sure every split contains the same category folders.
+
+This could become a starting point for a recycling helper, plant-category demo or simple quality-check experiment. A small tutorial model is not reliable enough for health, safety, financial or other high-impact decisions without extensive testing and expert review.
+
+## Common problems and fixes
+
+| Problem | What to check |
+|---|---|
+| TensorFlow will not install | Use a supported Python version and a fresh virtual environment. |
+| Dataset cannot be found | Run the script from the project root and check folder names. |
+| A class is missing | Ensure its folder exists in all three splits and contains supported image files. |
+| Training accuracy is high but test accuracy is low | Check overfitting, duplicates, class imbalance and differences between splits. |
+| Predictions seem inconsistent | Add varied examples and check image labels and lighting. |
+| Training is slow | Reduce the image count or batch size, or allow more CPU training time. |
+
+## What you have learned
+
+You have built a basic image-classification workflow: preparing labelled data, splitting it for training and evaluation, adapting a pre-trained model, measuring performance and predicting the category of a new image.
+
+The model is only one part of an AI system. The dataset, labels, evaluation method and real-world conditions all influence whether its predictions are useful.
+
+## Frequently asked questions
+
+### Do I need a powerful GPU?
+
+No. This small transfer-learning example can run on a CPU. A compatible GPU may reduce training time, but support and setup depend on your operating system and TensorFlow version.
+
+### How many images do I need?
+
+There is no fixed number. A few dozen per class can help test the code, but useful performance usually requires more varied and representative examples. Evaluate with images the model has never seen.
+
+### Did we train the entire model from scratch?
+
+No. We reused MobileNetV2's pre-trained visual feature extractor and trained a new classification head. This is transfer learning.
+
+### Can I use this model in a website or mobile app?
+
+Yes, after planning how to package and serve it. An API or on-device conversion is possible, but deployment adds work around file size, performance, privacy, monitoring and testing.
+
+### Does a 95% model score mean it is 95% accurate?
+
+Not necessarily. A prediction score is not the same as measured test accuracy, and model scores are not always calibrated probabilities. Evaluate on a representative test set and inspect errors.
+
+## Further reading
+
+- [TensorFlow: Transfer learning and fine-tuning](https://www.tensorflow.org/guide/keras/transfer_learning)
+- [TensorFlow: Image classification with transfer learning](https://www.tensorflow.org/tutorials/images/transfer_learning)
+- [TensorFlow API: Load images from a directory](https://www.tensorflow.org/api_docs/python/tf/keras/utils/image_dataset_from_directory)
+- [TensorFlow API: MobileNetV2](https://www.tensorflow.org/api_docs/python/tf/keras/applications/MobileNetV2)
+- [TensorFlow: Install TensorFlow](https://www.tensorflow.org/install)
