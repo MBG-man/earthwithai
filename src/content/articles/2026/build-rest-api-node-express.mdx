@@ -1,0 +1,496 @@
+---
+title: "Build a REST API with Node.js and Express: A Beginner's Practical Guide"
+description: "Build a working REST API with Node.js and Express. Learn HTTP routes, CRUD operations, input validation, error handling, security middleware and API testing."
+category: "tutorials-and-guides"
+tags:
+  - "node-js"
+  - "express-js"
+  - "rest-api"
+  - "backend-development"
+  - "javascript"
+author: "systems-desk"
+publishedAt: 2026-12-31
+updatedAt: 2026-12-31
+featured: false
+draft: true
+coverImage: "../../../assets/images/articles/2026/build-rest-api-node-express-cover.png"
+coverImageAlt: "A client sending HTTP requests to a Node.js and Express API that validates data and returns JSON responses"
+seoTitle: "Build a REST API with Node.js and Express"
+---
+import KeyTakeaways from '../../../components/mdx/KeyTakeaways.astro';
+import Callout from '../../../components/mdx/Callout.astro';
+
+<KeyTakeaways>
+  <ul>
+    <li>A REST API lets applications exchange data through predictable HTTP endpoints.</li>
+    <li>Node.js runs JavaScript outside the browser; Express organises routes and middleware.</li>
+    <li>You will build a tasks API with create, read, update and delete operations.</li>
+    <li>Zod validates incoming data; Helmet and rate limiting add useful security layers.</li>
+    <li>The example stores data in memory, so it is a learning project—not a production service.</li>
+  </ul>
+</KeyTakeaways>
+
+A website's interface is only one part of an application. When someone signs in, saves a task or updates a profile, the frontend often sends a request to a backend service. That service checks the request, performs an operation and returns a response.
+
+An **API (application programming interface)** defines how those parts communicate. In this tutorial, you will build a small REST API with Node.js and Express. It will let a client create, view, update and delete tasks through HTTP requests.
+
+You will also add input validation, basic security middleware and consistent error responses. By the end, you will have a working backend you can test with `curl` or Postman.
+
+This is a practical introduction, not a complete production architecture. The example keeps data in memory and leaves authentication and persistent storage for later lessons.
+
+## What you are building
+
+The API manages tasks. Each task has an ID, a title, a completion status and timestamps.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/tasks` | Return all tasks |
+| `GET` | `/api/tasks/:id` | Return one task |
+| `POST` | `/api/tasks` | Create a task |
+| `PATCH` | `/api/tasks/:id` | Update part of a task |
+| `DELETE` | `/api/tasks/:id` | Delete a task |
+| `GET` | `/health` | Check whether the API responds |
+
+These operations are commonly called CRUD: create, read, update and delete.
+
+## 1. Understand the tools
+
+**Node.js** is a JavaScript runtime. It lets you execute JavaScript outside a browser, including on a server.
+
+**Express** is a web framework for Node.js. It provides routing and middleware. A route connects an HTTP method and URL to a handler; middleware can inspect requests, add headers, validate data or pass control to the next function. [2][3]
+
+**REST** is an architectural style for networked applications. In a typical REST-style API, URLs identify resources and HTTP methods describe the requested operation. Here, `/api/tasks` identifies the task collection and `/api/tasks/123` identifies one task.
+
+Use an actively supported Node.js Long-Term Support (LTS) release. At the time this tutorial was prepared, Node.js 26 was the Active LTS line. Check the official release page before installing because support status changes. [1]
+
+## 2. Prepare your environment
+
+You need Node.js, npm, a code editor and a terminal. You can use `curl` or Postman to send test requests.
+
+Check your installation:
+
+```bash
+node --version
+npm --version
+```
+
+If either command is not recognised, install an LTS release from the official Node.js website and reopen your terminal. [1]
+
+## 3. Create the project
+
+Create a folder and initialise it:
+
+```bash
+mkdir task-api
+cd task-api
+npm init -y
+```
+
+Install the packages:
+
+```bash
+npm install express helmet cors express-rate-limit zod
+```
+
+What they do:
+
+- `express`: creates the HTTP server and routes.
+- `helmet`: sets several security-related HTTP response headers.
+- `cors`: controls which browser origins can read responses.
+- `express-rate-limit`: limits repeated requests.
+- `zod`: validates incoming data against schemas.
+
+These packages help with common concerns, but installing them does not automatically make an API secure.
+
+### Enable ES modules
+
+Edit `package.json`. Add `"type": "module"` and these scripts. Keep the dependency versions npm installed in your own file; the lockfile records the exact resolved versions.
+
+```json
+{
+  "name": "task-api",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  }
+}
+```
+
+Create the source directory:
+
+```bash
+mkdir src
+```
+
+Create a `.gitignore` file in the project root:
+
+```gitignore
+node_modules/
+.env
+.DS_Store
+```
+
+Your project should now look like this:
+
+```text
+task-api/
+├── node_modules/
+├── src/
+│   └── server.js
+├── package-lock.json
+├── package.json
+└── .gitignore
+```
+
+## 4. Write the API
+
+Create `src/server.js` and add the following code:
+
+```javascript
+import express from "express";
+import helmet from "helmet";
+import cors from "cors";
+import { rateLimit } from "express-rate-limit";
+import { randomUUID } from "node:crypto";
+import { z } from "zod";
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(express.json({ limit: "10kb" }));
+app.use(helmet());
+
+// For a separate frontend, replace this with an explicit
+// allowlist of trusted origins. CORS is not authentication.
+app.use(cors());
+
+app.use(
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 100,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { error: "Too many requests. Try again later." }
+  })
+);
+
+// Temporary in-memory storage. Data disappears on restart.
+const tasks = new Map();
+
+const createTaskSchema = z.object({
+  title: z.string().trim().min(1).max(120)
+});
+
+const updateTaskSchema = z.object({
+  title: z.string().trim().min(1).max(120).optional(),
+  completed: z.boolean().optional()
+}).refine((data) => Object.keys(data).length > 0, {
+  message: "Provide at least one field to update."
+});
+
+function sendValidationError(res, error) {
+  return res.status(400).json({
+    error: "Validation failed",
+    details: error.issues.map((issue) => ({
+      field: issue.path.join("."),
+      message: issue.message
+    }))
+  });
+}
+
+app.get("/health", (req, res) => {
+  res.json({ status: "ok" });
+});
+
+// Read all tasks.
+app.get("/api/tasks", (req, res) => {
+  res.json({ data: Array.from(tasks.values()) });
+});
+
+// Read one task.
+app.get("/api/tasks/:id", (req, res) => {
+  const task = tasks.get(req.params.id);
+
+  if (!task) {
+    return res.status(404).json({ error: "Task not found" });
+  }
+
+  return res.json({ data: task });
+});
+
+// Create a task.
+app.post("/api/tasks", (req, res) => {
+  const result = createTaskSchema.safeParse(req.body);
+
+  if (!result.success) {
+    return sendValidationError(res, result.error);
+  }
+
+  const now = new Date().toISOString();
+  const task = {
+    id: randomUUID(),
+    title: result.data.title,
+    completed: false,
+    createdAt: now,
+    updatedAt: now
+  };
+
+  tasks.set(task.id, task);
+  return res.status(201).json({ data: task });
+});
+
+// Update only the fields supplied by the client.
+app.patch("/api/tasks/:id", (req, res) => {
+  const task = tasks.get(req.params.id);
+
+  if (!task) {
+    return res.status(404).json({ error: "Task not found" });
+  }
+
+  const result = updateTaskSchema.safeParse(req.body);
+
+  if (!result.success) {
+    return sendValidationError(res, result.error);
+  }
+
+  const updatedTask = {
+    ...task,
+    ...result.data,
+    updatedAt: new Date().toISOString()
+  };
+
+  tasks.set(task.id, updatedTask);
+  return res.json({ data: updatedTask });
+});
+
+// Delete a task.
+app.delete("/api/tasks/:id", (req, res) => {
+  if (!tasks.has(req.params.id)) {
+    return res.status(404).json({ error: "Task not found" });
+  }
+
+  tasks.delete(req.params.id);
+  return res.status(204).send();
+});
+
+// Unknown routes.
+app.use((req, res) => {
+  res.status(404).json({ error: "Route not found" });
+});
+
+// Central error handler. Express identifies it by four arguments.
+app.use((err, req, res, next) => {
+  console.error(err);
+
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  return res.status(500).json({ error: "Internal server error" });
+});
+
+app.listen(PORT, () => {
+  console.log(`Task API running at http://localhost:${PORT}`);
+});
+```
+
+### Understand the important parts
+
+**Middleware:** `express.json()` parses JSON request bodies. Helmet adds response headers. CORS controls browser cross-origin access. The rate limiter reduces repeated requests within a time window. Middleware runs in order, so placement matters. [3]
+
+**The task collection:** `Map` stores tasks while the process is running. `randomUUID()` gives each task a unique identifier. Because the data is not saved to a database, restarting the server clears it.
+
+**Validation:** Never assume that client data is valid. A request can contain missing fields, unexpected types, empty strings or excessively long values. Zod checks the body against a schema. `safeParse()` returns either validated data or structured validation issues, allowing the API to return a controlled `400 Bad Request`. [4]
+
+**Error handling:** Express identifies error-handling middleware by its four-argument signature: `(err, req, res, next)`. The example logs unexpected errors on the server but returns a generic message to the client. [5]
+
+## 5. Start the server
+
+Run:
+
+```bash
+npm run dev
+```
+
+You should see:
+
+```text
+Task API running at http://localhost:3000
+```
+
+Keep the terminal open. The `--watch` option restarts Node.js when you save changes.
+
+Open `http://localhost:3000/health` in a browser. You should receive:
+
+```json
+{
+  "status": "ok"
+}
+```
+
+That confirms the process is responding.
+
+## 6. Test each endpoint
+
+The examples use `curl`. On Windows PowerShell, use `curl.exe` if `curl` resolves to a PowerShell alias.
+
+### Create a task
+
+```bash
+curl -X POST http://localhost:3000/api/tasks \
+  -H "Content-Type: application/json" \
+  -d "{\"title\":\"Learn how REST APIs work\"}"
+```
+
+The API should return `201 Created` and a JSON object containing the task. Copy its `id` value.
+
+### Get all tasks
+
+```bash
+curl http://localhost:3000/api/tasks
+```
+
+### Get one task
+
+Replace `YOUR_TASK_ID` with the ID returned above:
+
+```bash
+curl http://localhost:3000/api/tasks/YOUR_TASK_ID
+```
+
+### Update a task
+
+```bash
+curl -X PATCH http://localhost:3000/api/tasks/YOUR_TASK_ID \
+  -H "Content-Type: application/json" \
+  -d "{\"completed\":true}"
+```
+
+PATCH changes only the fields supplied. The title remains unchanged.
+
+### Delete a task
+
+```bash
+curl -X DELETE http://localhost:3000/api/tasks/YOUR_TASK_ID
+```
+
+A successful deletion returns `204 No Content`: the operation succeeded and there is no response body.
+
+### Test invalid input
+
+```bash
+curl -X POST http://localhost:3000/api/tasks \
+  -H "Content-Type: application/json" \
+  -d "{\"title\":\"\"}"
+```
+
+The API should return `400 Bad Request` with validation details. A useful API handles invalid input predictably instead of accepting broken data.
+
+<Callout type="tip" title="Prefer a graphical API client?">
+  In Postman, select POST, enter `http://localhost:3000/api/tasks`, choose a raw JSON body and send `{"title":"Learn REST APIs"}`. Use the same URL patterns and HTTP methods to test the other endpoints.
+</Callout>
+
+## 7. Understand the HTTP status codes
+
+| Status | Meaning | Example in this project |
+| --- | --- | --- |
+| `200 OK` | Request succeeded | Reading or updating a task |
+| `201 Created` | A resource was created | Creating a task |
+| `204 No Content` | Success with no response body | Deleting a task |
+| `400 Bad Request` | Request data is invalid | Validation failure |
+| `404 Not Found` | Resource or route does not exist | Missing task |
+| `500 Internal Server Error` | Unexpected server error | Unhandled failure |
+
+Consistent status codes make an API easier for frontend developers, automated tests and other services to use.
+
+## 8. Security improvements before production
+
+This project includes useful safeguards, but it is not ready to expose as a production service.
+
+### Configure CORS narrowly
+
+The example uses `cors()` to keep local testing simple. For deployment, specify the exact frontend origins allowed to read responses. CORS is a browser policy; it is not authentication, a firewall or a barrier against direct HTTP requests.
+
+### Add authentication and authorisation
+
+There is no login system. Anyone who can reach the API can read, create, update and delete tasks. A real multi-user application needs authentication and authorisation checks so users can only access resources they are allowed to manage.
+
+### Use a database
+
+Replace the in-memory `Map` with persistent storage such as PostgreSQL. Use parameterised queries or a reputable database library, apply database permissions carefully and plan backups and migrations.
+
+### Protect secrets
+
+Do not commit passwords, API keys, database URLs or private tokens to GitHub. Store secrets in environment variables or your hosting provider's secret manager. If a secret is committed, rotate it; deleting it from the latest version does not make the exposed credential safe again.
+
+### Set limits and monitor errors
+
+Keep request-body limits, rate limits and timeouts appropriate for your service. Avoid logging passwords, access tokens or sensitive personal data. If you deploy behind a proxy, configure trusted proxy handling carefully so client IP detection and rate limiting work as intended.
+
+### Maintain dependencies
+
+Use supported Node.js releases, update dependencies deliberately and review security advisories. Helmet provides useful headers, but it does not replace access control, secure application design or testing.
+
+## 9. What this project does not include
+
+The task collection exists only in memory. It resets when the server restarts, and every visitor shares the same collection. There is no database, user account, ownership check, automated test suite or deployment configuration.
+
+Those omissions are intentional: first understand the request-response cycle, then add more moving parts.
+
+A sensible next version would add:
+
+1. PostgreSQL for persistent storage.
+2. User registration and login.
+3. Password hashing and secure session or token management.
+4. Ownership checks so users cannot edit another person's tasks.
+5. Automated tests for successful and failed requests.
+6. Deployment with environment variables and production logging.
+
+Do not add authentication by copying a short token example without understanding password storage, token expiry, revocation, session security and authorisation. Those deserve their own implementation and security review.
+
+## Conclusion
+
+You have built a working REST API with Node.js and Express. It accepts HTTP requests, validates JSON input, performs CRUD operations and returns structured responses with useful status codes.
+
+The important lesson is the pattern: receive a request, validate the data, perform a controlled operation and return a predictable response.
+
+Once that pattern makes sense, you can connect the API to a frontend, replace temporary storage with PostgreSQL and introduce user accounts. This is the foundation of many real web applications.
+
+## Frequently asked questions
+
+### Is Node.js a programming language?
+
+No. JavaScript is the programming language. Node.js is a runtime that executes JavaScript outside the browser, including on servers.
+
+### Is Express required to build an API with Node.js?
+
+No. Node.js includes built-in modules for creating HTTP servers. Express is popular because it provides convenient routing and middleware, but it is one option among several.
+
+### What is the difference between GET, POST, PUT and PATCH?
+
+GET retrieves a resource. POST commonly creates a resource or triggers an operation. PUT generally replaces a resource representation, while PATCH applies a partial update. The API should document its exact behaviour.
+
+### Why does my task disappear after restarting the server?
+
+The tutorial stores tasks in a JavaScript `Map`, which exists only in the running process's memory. Use a database or other persistent storage if data must survive restarts.
+
+### Can I connect this API to a React or Astro frontend?
+
+Yes. A frontend can send HTTP requests with `fetch()` or another HTTP client. If frontend and API use different origins, configure CORS for the exact frontend origin. CORS does not replace authentication or authorisation.
+
+### Is this API secure enough for production?
+
+No. It demonstrates useful foundations such as validation, security headers and rate limiting, but it has no authentication, authorisation, persistent storage, automated tests or deployment-specific configuration. Complete those parts and review the application before using it with real users or sensitive data.
+
+## Sources and further reading
+
+1. Node.js, [Download Node.js](https://nodejs.org/en/download/) and [release schedule](https://github.com/nodejs/release). Check supported LTS release lines.
+2. Express, [Routing](https://expressjs.com/en/5x/guide/routing/). How HTTP methods and route handlers map to endpoints.
+3. Express, [Using middleware](https://expressjs.com/en/5x/guide/using-middleware/). How middleware participates in the request-response cycle.
+4. Zod, [Basic usage](https://zod.dev/basics). Defining schemas and validating data with `safeParse()`.
+5. Express, [Error handling](https://expressjs.com/en/5x/guide/error-handling/). Error-handling middleware and asynchronous errors.
+6. Helmet, [Documentation](https://helmetjs.github.io/). HTTP security headers.
+7. Express Rate Limit, [Documentation](https://express-rate-limit.mintlify.app/). Configuring request limits.
+8. Express, [Production best practices: security](https://expressjs.com/en/advanced/best-practice-security/). Security guidance for deployed Express applications.
