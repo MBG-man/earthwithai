@@ -136,6 +136,16 @@ for (const filePath of htmlFiles) {
   }
 
   if (relFile.startsWith('articles/')) {
+    // MDX source must be compiled before it reaches the static HTML output.
+    // Catch common leaks such as component imports, JSX wrappers, and frontmatter.
+    for (const [pattern, label] of [
+      [/^import\s+\w+\s+from\s+['"][^'"]+['"];?\s*$/m, 'MDX import statement'],
+      [/<\/?(?:KeyTakeaways|Callout|Figure)(?:\s|\/?>)/, 'uncompiled MDX component'],
+      [/^---\s*$/m, 'frontmatter delimiter'],
+    ]) {
+      assert(!pattern.test(html), `${relFile}: contains raw ${label}`, errors);
+    }
+
     assert(
       hasSchemaType(schemas, 'Article') ||
         hasSchemaType(schemas, 'BlogPosting') ||
